@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Furina Mail · 登录</title>
+  <link rel="icon" href="img/placeholder/logo.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/login.css">
+  <script>
+    /* Same rule as Elastic: cookie choice first, then the system appearance. */
+    try {
+      var c = document.cookie;
+      if (c.indexOf('colorMode=dark') > -1 || (c.indexOf('colorMode=light') === -1 && matchMedia('(prefers-color-scheme: dark)').matches))
+        document.documentElement.className += ' dark-mode';
+    } catch (e) {
+      if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.className += ' dark-mode';
+    }
+  </script>
+</head>
+<body class="fm-login" data-page="login">
+
+  <!-- Scene: purely decorative, three depth planes -->
+  <div class="scene" aria-hidden="true">
+    <div class="scene-plane scene-bg" data-depth="6"></div>
+    <div class="scene-shade"></div>
+    <div class="scene-plane scene-character" data-depth="14">
+      <img src="img/character.png" alt="" onerror="this.onerror=null;this.src='img/placeholder/character.svg';this.parentNode.classList.add('is-placeholder')">
+    </div>
+  </div>
+
+  <header class="brand">
+    <img class="brand-mark" src="img/logo.png" alt="" width="30" height="30"
+         onerror="this.onerror=null;this.src='img/placeholder/logo.svg'">
+    <span class="brand-name">Furina Mail</span>
+  </header>
+
+  <main class="stage">
+    <h1 class="visually-hidden">Furina Mail 登录</h1>
+
+    <section class="panel lg lg--thick lg--float" data-sheen data-refract="34" data-bezel="26" aria-labelledby="login-title">
+      <div class="panel-inner">
+        <h2 id="login-title" class="panel-title">欢迎回来</h2>
+        <p class="panel-sub">今日的来信，已在幕后静候。</p>
+
+        <!-- Mirrors Roundcube's loginform object: same names, ids and classes -->
+        <form id="login-form" name="login-form" method="post" class="propform" action="#" novalidate>
+          <input type="hidden" name="_task" value="login">
+          <input type="hidden" name="_action" value="login">
+          <table class="field-group">
+            <tbody>
+              <tr>
+                <td class="title"><label for="rcmloginuser">用户名</label></td>
+                <td class="input"><input name="_user" id="rcmloginuser" required size="40" autocapitalize="off"
+                  autocomplete="username" class="form-control" type="text" placeholder="name@example.com" spellcheck="false"></td>
+              </tr>
+              <tr>
+                <td class="title"><label for="rcmloginpwd">密码</label></td>
+                <td class="input">
+                  <input name="_pass" id="rcmloginpwd" required size="40" autocomplete="current-password" class="form-control" type="password" placeholder="输入密码">
+                  <button type="button" class="reveal" aria-label="显示密码" aria-pressed="false">
+                    <svg class="i i-sm"><use href="#i-eye"/></svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="login-error" id="login-error" role="alert" aria-live="assertive">
+            <div class="login-error-inner">
+              <svg class="i i-sm"><use href="#i-info"/></svg>
+              <span class="login-error-text"></span>
+            </div>
+          </div>
+
+          <p class="formbuttons">
+            <button type="submit" id="rcmloginsubmit" class="button mainaction submit btn btn-primary">
+              <span class="label">登录</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </p>
+        </form>
+
+        <div id="login-footer" role="contentinfo">Roundcube Webmail</div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscriptwarning">此页面需要启用 JavaScript。</p></noscript>
+
+  <script src="js/icons.js"></script>
+  <script src="js/glass.js"></script>
+  <script src="js/login.js"></script>
+  <script src="js/preview-kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+/* Furina Mail — base: reset, type, controls, focus, theme crossfade */
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--label);
+  background: var(--canvas);
+}
+body { margin: 0; min-height: 100vh; min-height: 100dvh; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+a { color: var(--accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+img { display: block; max-width: 100%; }
+svg.i { width: 20px; height: 20px; flex: none; display: block; }
+svg.i-sm { width: 16px; height: 16px; }
+svg.i-lg { width: 22px; height: 22px; }
+[hidden] { display: none !important; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---- Focus: always visible for keyboard, never for mouse ---------------- */
+:focus { outline: none; }
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Buttons ----------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-body); font-weight: 500; line-height: 1;
+  color: var(--label);
+  background: var(--fill-field);
+  transition: transform var(--dur-micro) var(--ease-standard),
+              background-color var(--dur-micro) var(--ease-standard),
+              box-shadow var(--dur-micro) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn:hover { background: var(--fill-press); }
+.btn:active { transform: scale(.97); }
+.btn-primary {
+  color: var(--on-accent);
+  background: var(--accent-fill);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 1px 2px rgba(10, 40, 100, .25);
+}
+.btn-primary:hover { background: var(--accent-fill-hover); }
+.btn-danger { color: #fff; background: var(--danger-fill); }
+.btn-danger:hover { filter: brightness(1.06); }
+.btn-plain { background: transparent; color: var(--accent-text); }
+.btn-plain:hover { background: var(--fill-hover); }
+
+.icon-btn {
+  position: relative;
+  display: inline-grid; place-items: center;
+  width: 32px; height: 32px; border-radius: var(--radius-sm);
+  color: var(--label-2);
+  transition: transform var(--dur-micro) var(--ease-standard),
+              background-color var(--dur-micro) var(--ease-standard),
+              color var(--dur-micro) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn:hover { background: var(--fill-hover); color: var(--label); }
+.icon-btn:active { transform: scale(.92); background: var(--fill-press); }
+.icon-btn[aria-pressed="true"] { color: var(--accent); background: var(--selection); }
+.icon-btn.is-danger:hover { color: var(--danger); }
+
+/* ---- Fields ------------------------------------------------------------ */
+.field {
+  width: 100%; min-height: 34px; padding: 6px 12px;
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--fill-field);
+  box-shadow: inset 0 0 0 .5px var(--separator);
+  transition: box-shadow var(--dur-micro) var(--ease-standard), background-color var(--dur-micro) var(--ease-standard);
+}
+.field::placeholder { color: var(--placeholder); }
+.field:focus-visible, .field:focus {
+  outline: none;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--selection);
+}
+
+/* ---- Toggle (switch) --------------------------------------------------- */
+.switch { position: relative; width: 38px; height: 22px; flex: none; }
+.switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.switch span {
+  position: absolute; inset: 0; border-radius: 999px; background: var(--fill-press);
+  transition: background-color var(--dur-state) var(--ease-standard);
+  pointer-events: none;
+}
+.switch span::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25), 0 0 0 .5px rgba(0,0,0,.06);
+  transition: transform var(--dur-state) var(--ease-spring);
+}
+.switch input:checked + span { background: var(--accent-fill); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- Skeleton ---------------------------------------------------------- */
+.skel { background: var(--fill-skeleton); border-radius: 6px; position: relative; overflow: hidden; }
+.skel::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: translateX(-100%);
+  animation: fm-shimmer 1.3s var(--ease-standard) infinite;
+}
+html.dark-mode .skel::after { background: linear-gradient(90deg, transparent, rgba(180,210,255,.07), transparent); }
+@keyframes fm-shimmer { to { transform: translateX(100%); } }
+
+/* ---- Spinner ----------------------------------------------------------- */
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent; opacity: .9;
+  animation: fm-spin .8s linear infinite;
+}
+@keyframes fm-spin { to { transform: rotate(360deg); } }
+
+/* ---- Light ⇄ dark crossfade ------------------------------------------- */
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: var(--dur-theme);
+  animation-timing-function: var(--ease-standard);
+}
+html.fm-theme-fading, html.fm-theme-fading * {
+  transition: background-color var(--dur-theme) var(--ease-standard),
+              color var(--dur-theme) var(--ease-standard),
+              border-color var(--dur-theme) var(--ease-standard),
+              fill var(--dur-theme) var(--ease-standard) !important;
+}
+
+/* ---- Reduced motion: keep feedback, drop travel ------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .skel::after, .spinner { animation-duration: 2.4s; }
+}
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+}
+:root[data-motion="reduced"] .spinner { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
+
+/* ==========================================================================
+   Preview controls (not part of the theme)
+   ========================================================================== */
+.pk { position: fixed; bottom: 14px; right: 14px; z-index: 9999; font: 12px/1.4 var(--font-mono); color: #1a2433; }
+.pk-pill {
+  list-style: none; cursor: pointer; padding: 6px 11px; border-radius: 999px;
+  background: rgba(255,255,255,.92); box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 4px 14px rgba(0,0,0,.14);
+  user-select: none;
+}
+.pk-pill::-webkit-details-marker { display: none; }
+.pk-panel {
+  position: absolute; right: 0; bottom: 34px; width: 224px; padding: 10px;
+  background: rgba(255,255,255,.97); border-radius: 12px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 12px 32px rgba(0,0,0,.2);
+}
+.pk-note { margin: 2px 2px 8px; color: #5b6676; }
+.pk-pages { display: grid; gap: 2px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(0,0,0,.08); }
+.pk-pages a { color: #1a2433; padding: 4px 6px; border-radius: 6px; }
+.pk-pages a[aria-current] { background: #e8eef8; font-weight: 600; }
+.pk-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 6px; cursor: pointer; }
+.pk-row input:disabled { opacity: .4; }
+
+@media (max-width: 767px) { .pk { right: auto; left: 14px; } .pk-panel { right: auto; left: 0; } }

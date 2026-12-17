@@ -1,0 +1,325 @@
+/* ==========================================================================
+   Furina Mail — Login scene (loaded only on the login page)
+   Depth planes: background (6) · shade · character (14) · glass panel (still)
+   The form itself is Roundcube's own (#login-form, loginform object): only
+   its appearance changes; fields, names, tokens and submission are untouched.
+   ========================================================================== */
+
+@media screen {
+
+body.task-login {
+  --login-field-bg: rgba(255, 255, 255, .55);
+  --login-placeholder: #4A5A70;   /* 5.7:1 on the field over a dark backdrop */
+  --login-danger: #9E1F1B;        /* 5.0:1 on the panel over the darkest backdrop */
+  min-height: 100vh; min-height: 100dvh;
+  background: #05142B;
+  overflow-x: hidden;
+  color: var(--label);
+}
+html.dark-mode body.task-login {
+  --login-field-bg: rgba(4, 10, 22, .28);
+  --login-placeholder: #A6B3C5;
+  --login-danger: #FF7A72;        /* 7.1:1 */
+}
+
+/* ---- Scene ------------------------------------------------------------- */
+.fm-scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.fm-plane {
+  position: absolute;
+  translate: 0 0;
+  transition: translate 1100ms var(--ease-out);
+  will-change: translate;
+}
+.fm-bg {
+  inset: -2.5%;
+  background: #0A2346 url("../images/caustics.svg") center / cover;
+  scale: 1.04;
+}
+.fm-bg img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--login-bg-position, center);
+  display: block;
+}
+.fm-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 50% at 0% 0%, rgba(3, 10, 24, .38), transparent 70%),
+    linear-gradient(90deg, rgba(3, 10, 24, 0) 45%, rgba(3, 10, 24, .30) 100%),
+    linear-gradient(0deg, rgba(3, 10, 24, .35), transparent 35%),
+    rgba(3, 10, 24, var(--login-dim));
+}
+.fm-character {
+  left: var(--character-left);
+  bottom: var(--character-bottom);
+  height: var(--character-height);
+  opacity: var(--character-opacity);
+}
+.fm-character img { height: 100%; width: auto; max-width: none; display: block; }
+.fm-character::after {          /* contact shadow grounds the figure */
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: -2%; height: 6%;
+  background: radial-gradient(closest-side, rgba(2, 8, 20, .55), transparent);
+  z-index: -1;
+}
+.fm-character.is-missing, .fm-bg.is-missing img { display: none; }
+
+/* ---- Brand ------------------------------------------------------------- */
+.task-login #layout-content {
+  position: relative; z-index: 1;
+  display: grid !important; align-items: center; justify-items: end;
+  width: 100%;
+  min-height: 100vh; min-height: 100dvh;
+  padding: 96px var(--login-panel-right) 48px 48px;
+  background: transparent !important;
+  text-align: left;
+  overflow: visible;
+}
+.fm-brand {
+  position: fixed; z-index: 2;
+  top: calc(28px + env(safe-area-inset-top)); left: calc(36px + env(safe-area-inset-left));
+  display: flex; align-items: center; gap: 10px;
+  color: #fff;
+}
+.task-login .fm-brand #logo {
+  position: static; top: auto;
+  width: 30px; height: 30px; max-height: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 8px rgba(0, 20, 60, .35));
+}
+.fm-brand-name {
+  font-family: var(--font-brand);
+  font-size: 21px; font-weight: 500; letter-spacing: .01em;
+  text-shadow: 0 1px 14px rgba(0, 12, 32, .45);
+}
+
+/* ---- Panel ------------------------------------------------------------ */
+.fm-panel {
+  width: min(392px, 100%);
+  border-radius: 30px;
+  --sheen-size: 320px;
+}
+.fm-panel-inner { padding: 36px 32px 22px; }
+.fm-panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title-1); line-height: 1.15; font-weight: 600;
+  letter-spacing: var(--tracking-display);
+  color: var(--label);
+}
+.fm-panel-sub { margin: 8px 0 28px; font-size: var(--text-callout); line-height: 1.45; color: var(--label-2); }
+
+/* Roundcube's form: reset Elastic's centred offsets */
+.task-login #login-form {
+  top: auto; width: 100%; max-width: none; margin: 0;
+}
+
+/* Grouped fields — Roundcube renders a table; it becomes one inset group */
+#login-form table, #login-form tbody { display: block; width: 100%; }
+#login-form table {
+  border-spacing: 0;
+  border-radius: 14px;
+  background: var(--login-field-bg);
+  box-shadow: inset 0 0 0 .5px var(--separator-strong);
+  transition: box-shadow var(--dur-micro) var(--ease-standard);
+}
+#login-form table tr.form-group {
+  position: relative;
+  display: block;
+  margin: 0 !important;
+  border-radius: 0;
+}
+#login-form table tr:first-child { border-radius: 14px 14px 0 0; }
+#login-form table tr:last-child  { border-radius: 0 0 14px 14px; }
+#login-form table tr + tr::before {
+  content: ""; position: absolute; left: 14px; right: 0; top: 0; height: .5px;
+  background: var(--separator-strong);
+}
+#login-form table tr::after {     /* focus ring per row */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-standard);
+}
+#login-form table tr:focus-within::after { opacity: 1; }
+
+/* The label row comes back as a small caption (Elastic hides it inline) */
+#login-form table td.title {
+  display: block !important;
+  padding: 10px 14px 0; width: auto;
+}
+#login-form table td.title label {
+  margin: 0;
+  font-size: var(--text-small); font-weight: 600; color: var(--label-2);
+  transition: color var(--dur-micro) var(--ease-standard);
+}
+#login-form table tr:focus-within td.title label { color: var(--accent-text); }
+#login-form table td.input {
+  position: relative; display: block !important;
+  width: 100%; padding: 0 !important; max-width: none; flex: none;
+}
+#login-form .input-group { flex-wrap: nowrap; }
+#login-form .input-group-prepend { display: none; }  /* the caption names the field */
+#login-form .form-control, #login-form .custom-select {
+  width: 100%; height: auto !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: transparent !important; box-shadow: none !important;
+  padding: 2px 14px 11px !important;
+  font-size: 16px !important;     /* keeps iOS from zooming on focus */
+  line-height: 1.4;
+  color: var(--label) !important;
+}
+#login-form .form-control::placeholder { color: var(--login-placeholder); opacity: 1; }
+#login-form .form-control:focus { outline: none; }
+#login-form input[name="_pass"] { padding-right: 48px !important; }
+#login-form .custom-select { padding-right: 36px !important; background-position: right 14px center !important; }
+
+.fm-reveal {
+  position: absolute; right: 6px; bottom: 4px; z-index: 3;
+  width: 36px; height: 36px; border: 0; border-radius: 10px; padding: 0;
+  display: grid; place-items: center;
+  background: transparent; color: var(--label-2);
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-standard), transform var(--dur-micro) var(--ease-standard);
+}
+.fm-reveal:hover { background: var(--fill-hover); color: var(--label); }
+.fm-reveal:active { transform: scale(.92); }
+.fm-reveal i {
+  width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: url("../icons/eye.svg") center / contain no-repeat;
+          mask: url("../icons/eye.svg") center / contain no-repeat;
+}
+.fm-reveal[aria-pressed="true"] i {
+  -webkit-mask-image: url("../icons/eyeoff.svg"); mask-image: url("../icons/eyeoff.svg");
+}
+
+/* Error message: grows open without jumping the layout */
+.fm-login-error {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows var(--dur-state) var(--ease-standard), opacity var(--dur-state) var(--ease-standard);
+}
+.fm-login-error-inner {
+  min-height: 0; overflow: hidden;
+  display: flex; align-items: flex-start; gap: 6px;
+  color: var(--login-danger); font-size: var(--text-footnote); line-height: 1.4;
+}
+.fm-login-error-inner::before {
+  content: ""; flex: none; width: 15px; height: 15px; margin-top: 2px; background: currentColor;
+  -webkit-mask: url("../icons/alert.svg") center / contain no-repeat;
+          mask: url("../icons/alert.svg") center / contain no-repeat;
+}
+.fm-has-error .fm-login-error { grid-template-rows: 1fr; opacity: 1; }
+.fm-has-error .fm-login-error-inner { padding-top: 12px; }
+.fm-has-error #login-form table { box-shadow: inset 0 0 0 1px var(--danger); }
+.fm-shaking #login-form table { animation: fm-nudge 380ms var(--ease-standard); }
+@keyframes fm-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-3px); }
+}
+/* The panel shows errors inline, so the toast duplicate is hidden on this page */
+body.task-login.fm-inline-errors #messagestack > div:is(.error, .warning) { display: none !important; }
+/* The button carries the progress; the generic "Loading…" toast is redundant here */
+body.task-login.fm-submitting #messagestack > div.loading { display: none !important; }
+
+/* Submit: label fades, spinner arrives, width never changes */
+#login-form .formbuttons { margin: 20px 0 0; }
+#rcmloginsubmit {
+  position: relative;
+  width: 100%; min-height: 48px; border-radius: 14px;
+  font-size: 16px; font-weight: 600; letter-spacing: .02em;
+  text-transform: none !important;
+  transition: color var(--dur-state) var(--ease-standard), transform var(--dur-micro) var(--ease-standard), filter var(--dur-micro) var(--ease-standard);
+}
+#rcmloginsubmit .fm-spinner {
+  position: absolute; left: 50%; top: 50%;
+  width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.35); border-top-color: #fff;
+  opacity: 0; scale: .6;
+  transition: opacity var(--dur-state) var(--ease-standard), scale var(--dur-state) var(--ease-standard);
+  animation: fm-spin 800ms linear infinite;
+}
+#rcmloginsubmit[aria-busy="true"] { cursor: progress; color: transparent !important; opacity: 1; }
+#rcmloginsubmit[aria-busy="true"] .fm-spinner { opacity: 1; scale: 1; }
+#rcmloginsubmit:active { transform: scale(.98); }
+@keyframes fm-spin { to { rotate: 360deg; } }
+
+#login-form .oauthlogin { margin-top: 14px; padding-top: 14px; }
+#login-form .formbuttons + .oauthlogin { border-top: .5px solid var(--separator-strong); }
+#rcmloginoauth { border-radius: 14px; }
+
+.task-login #login-footer {
+  margin-top: 22px; text-align: center;
+  font-size: var(--text-small); color: var(--label-2) !important;
+}
+.task-login #login-footer:empty { display: none; }
+.task-login #login-footer a { color: var(--accent-text); }
+
+/* Plugins that add a block under the form (e.g. login announcements) */
+.task-login #login-addon { z-index: 2; border-radius: 18px; }
+
+/* Messages during login sit above the scene */
+.task-login #messagestack { z-index: 10; }
+
+/* ---- Entrance ---------------------------------------------------------- */
+/* Hidden until ready; if the script never arrives, CSS reveals them after 1.2 s */
+html.fm-js body.task-login:not(.fm-ready) :is(.fm-bg, .fm-character, .fm-panel, .fm-brand) {
+  animation: fm-fade 300ms linear 1200ms both;
+}
+
+body.fm-ready .fm-bg        { animation: fm-bg-in calc(var(--dur-scene) * 1.4) var(--ease-out) both; }
+body.fm-ready .fm-character { animation: fm-rise calc(var(--dur-scene) * 1.1) var(--ease-out) 80ms both; }
+body.fm-ready .fm-brand     { animation: fm-fade var(--dur-present) var(--ease-out) 200ms both; }
+body.fm-ready .fm-panel     { animation: fm-panel-in var(--dur-present) var(--ease-out) 140ms both; }
+body.fm-ready .fm-panel-inner > * { animation: fm-item-in var(--dur-present) var(--ease-out) both; }
+body.fm-ready .fm-panel-inner > :nth-child(1) { animation-delay: 220ms; }
+body.fm-ready .fm-panel-inner > :nth-child(2) { animation-delay: 260ms; }
+body.fm-ready .fm-panel-inner > :nth-child(3) { animation-delay: 300ms; }
+
+@keyframes fm-bg-in    { from { opacity: 0; scale: 1.12; } to { opacity: 1; scale: 1.04; } }
+@keyframes fm-rise     { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fm-panel-in { from { opacity: 0; transform: translateY(16px) scale(.975); } to { opacity: 1; transform: none; } }
+@keyframes fm-item-in  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- Narrow: character above, panel as a bottom card ------------------- */
+@media (max-width: 860px) {
+  .task-login #layout-content {
+    align-items: end; justify-items: center;
+    padding: 96px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .fm-panel { width: min(440px, 100%); border-radius: 28px; }
+  .fm-panel-inner { padding: 28px 22px 18px; }
+  .fm-panel-sub { margin-bottom: 22px; }
+  .fm-character {
+    left: 0; right: 0; bottom: auto; top: 4vh;
+    height: 64vh;
+    display: flex; justify-content: center;
+  }
+  .fm-character img {
+    -webkit-mask-image: linear-gradient(#000 62%, transparent 96%);
+            mask-image: linear-gradient(#000 62%, transparent 96%);
+  }
+  .fm-character::after { display: none; }
+  .fm-shade {
+    background:
+      radial-gradient(70% 40% at 0% 0%, rgba(3, 10, 24, .35), transparent 70%),
+      linear-gradient(0deg, rgba(3, 10, 24, .55), transparent 55%),
+      rgba(3, 10, 24, var(--login-dim));
+  }
+  .fm-brand { top: calc(18px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); }
+}
+@media (max-height: 560px) and (max-width: 1000px) {
+  .fm-character { display: none; }
+  .task-login #layout-content { align-items: center; padding-top: 72px; }
+}
+
+/* ---- Reduced motion: no travel, no parallax --------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .fm-plane { transition: none; }
+  body.fm-ready :is(.fm-bg, .fm-character, .fm-panel, .fm-brand, .fm-panel-inner > *) { animation-name: fm-fade; }
+  .fm-shaking #login-form table { animation: none; }
+  #rcmloginsubmit .fm-spinner { animation-duration: 1600ms; }
+}
+:root[data-motion="reduced"] .fm-plane { transition: none; }
+
+} /* @media screen */

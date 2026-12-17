@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1100">
+  <!-- Placeholder for character.png (transparent portrait). Marks the slot only. -->
+  <defs>
+    <radialGradient id="g" cx=".5" cy=".55" r=".5">
+      <stop offset="0" stop-color="#CFEFFF" stop-opacity=".42"/>
+      <stop offset=".6" stop-color="#79C6EE" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#79C6EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="col" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".2" stop-color="#fff" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="300" cy="620" rx="290" ry="520" fill="url(#g)"/>
+  <g fill="none" stroke="url(#col)" stroke-width="1.2">
+    <path d="M300 90c70 0 112 50 112 118s-42 122-112 122-112-54-112-122S230 90 300 90Z"/>
+    <path d="M300 360c120 0 190 80 214 230l40 510H46l40-510c24-150 94-230 214-230Z" stroke-dasharray="4 7"/>
+  </g>
+  <text x="300" y="760" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#fff" fill-opacity=".72">character.png</text>
+  <text x="300" y="792" text-anchor="middle" font-family="-apple-system, PingFang SC, sans-serif" font-size="17" fill="#fff" fill-opacity=".55">透明立绘位置</text>
+</svg>

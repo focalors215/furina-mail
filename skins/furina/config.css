@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Furina Mail — 用户配置 / User configuration
+   --------------------------------------------------------------------------
+   改这个文件就能调整主题，不需要重新构建，刷新浏览器即可（必要时 Cmd/Ctrl+Shift+R）。
+   Edit this file to tune the theme. No build step: reload the page.
+
+   图片 / Images —— 直接替换 assets/ 里的同名文件即可：
+     assets/background.jpg   登录背景   (建议 2560×1600, JPG, < 600 KB)
+     assets/character.png    登录角色   (透明 PNG, 高 ≥ 1600 px, 角色脚底贴近画布底边)
+     assets/logo.png         Logo       (正方形透明 PNG, 256×256)
+     assets/avatar.png       侧栏头像   (正方形, 256×256)
+     assets/favicon.png      标签页图标 (64×64 PNG)
+   Replace files in assets/ with the same names. Details: docs/图片替换指南.md
+
+   每个值后面写了默认值和可用范围。删除某一行就恢复默认。
+   Each value lists its default and a sensible range; delete a line to return to it.
+   ========================================================================== */
+
+:root {
+  /* ---- 登录场景构图 / Login composition --------------------------------- */
+  --character-height: 92vh;    /* 角色高度  default 92vh   range 60vh–110vh */
+  --character-left:   5vw;     /* 角色左边距 default 5vw    range 0–30vw     */
+  --character-bottom: 0px;     /* 角色离底边 default 0px    negative = lower */
+  --character-opacity: 1;      /* 角色不透明度 default 1    0 = hide         */
+  --login-panel-right: 9vw;    /* 登录面板右边距 default 9vw range 2vw–20vw  */
+  --login-dim: .18;            /* 背景压暗  default .18     range 0–.5       */
+  --login-bg-position: center; /* 背景对焦点 e.g. center, 30% 50%, left top  */
+
+  /* ---- 玻璃 / Liquid Glass -------------------------------------------- */
+  --glass-blur: 28px;          /* 模糊半径 default 28px   range 12px–48px */
+  --glass-saturate: 1.7;       /* 饱和度   default 1.7    range 1–2       */
+  --glass-brightness: 1.04;    /* 亮度     default 1.04   range .9–1.15   */
+  --glass-refraction: 1;       /* 边缘折射 (Chromium) default 1; 0 关闭     */
+
+  /* ---- 圆角 / Corner radii -------------------------------------------- */
+  --radius-sm: 10px;           /* 行、输入框      default 10px */
+  --radius-md: 14px;           /* 菜单、提示      default 14px */
+  --radius-lg: 18px;           /* 列表与阅读面板  default 18px */
+  --radius-xl: 24px;           /* 导航栏、对话框  default 24px */
+
+  /* ---- 布局 / Layout --------------------------------------------------- */
+  --gutter: 10px;              /* 面板间距 default 10px range 0–20px */
+}
+
+/* ---- 动效 / Motion ------------------------------------------------------ */
+/* 系统开启“减弱动态效果”时，这里的值不会生效（无障碍优先）。
+   Ignored when the system asks for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --motion-scale: 1;         /* 动画速度倍率 default 1; .6 更利落; .001 几乎关闭 */
+    --parallax-strength: 1;    /* 登录视差强度 default 1; 0 关闭; max 2           */
+  }
+}
+
+/* ---- 浅色外观 / Light appearance ---------------------------------------- */
+html:not(.dark-mode) {
+  --accent: #1D5AD1;             /* 强调色（图标、焦点、未读点）*/
+  --accent-fill: #1D5AD1;        /* 主要按钮底色，需与白字对比 ≥ 4.5:1 */
+  --accent-text: #1A51BD;        /* 链接文字 */
+  --canvas: #E8EEF6;             /* 最底层背景 */
+}
+
+/* ---- 深色外观 / Dark appearance ----------------------------------------- */
+html.dark-mode {
+  --html-mail-dim: .93;          /* 深色模式下 HTML 邮件纸面亮度 default .93；1 = 完全不调暗（邮件本身格式始终不变）*/
+  --accent: #6FA6FF;
+  --accent-fill: #2C66DA;
+  --accent-text: #8DB8FF;
+  --canvas: #070E1B;
+}
+
+/* ---- 玻璃透明度 / Glass opacity -----------------------------------------
+   系统开启“增强对比度”时改用不透明材质，这里的值不会生效。
+   Ignored when the system asks for more contrast. */
+@media not all and (prefers-contrast: more) {
+  html:not(.dark-mode) {
+    --glass-fill: rgba(248, 251, 255, .62);        /* 玻璃填充，透明度 .45–.85 */
+    --glass-fill-thick: rgba(250, 252, 255, .80);  /* 菜单、对话框、登录面板   */
+  }
+  html.dark-mode {
+    --glass-fill: rgba(22, 36, 62, .58);
+    --glass-fill-thick: rgba(14, 24, 42, .84);
+  }
+}
+
+/* 说明：强调色只作用于 Furina 层。Elastic 原生的深层页面（部分插件、设置子页面）
+   使用编译好的宝石蓝；如需整体换色，改 styles/src/palette.less 后运行 tools/build-skin.sh。
+   Note: accent changes here apply to the Furina layer. Deep Elastic screens use the
+   compiled palette; to recolour those, edit styles/src/palette.less and rebuild. */

@@ -1,0 +1,223 @@
+/* ==========================================================================
+   Furina Mail — Design Tokens
+   One source of truth for the previews and the Roundcube skin.
+   Every text pair below is contrast-checked (≥ 4.5:1), see docs/design-system.md.
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* ---- Brand palette (raw) -------------------------------------------- */
+  --fm-abyss:      #0A1A33;   /* 深海蓝  — ink, dark canvas            */
+  --fm-sapphire:   #1D5AD1;   /* 宝石蓝  — primary action, selection   */
+  --fm-glacier:    #F3F7FC;   /* 冰川白  — light surfaces              */
+  --fm-shallow:    #79C6EE;   /* 浅水蓝  — ambient light, hydro glow   */
+  --fm-champagne:  #D6BA82;   /* 香槟金  — hairline highlight, flags   */
+
+  /* ---- Content layer --------------------------------------------------- */
+  --canvas:          #E8EEF6;               /* app background behind everything */
+  --canvas-tint-1:   rgba(121, 198, 238, .30); /* shallow-water light, top-left */
+  --canvas-tint-2:   rgba(29, 90, 209, .10);   /* sapphire depth, bottom-right */
+  --surface:         #FFFFFF;               /* list + reading sheet            */
+  --surface-2:       #F6F9FD;               /* grouped / secondary surface     */
+  --surface-paper:   #FFFFFF;               /* HTML mail body, never changed   */
+  --bar-fill:        rgba(255, 255, 255, .72); /* glass bars over the list     */
+  --sidebar-material: rgba(255, 255, 255, .42);
+
+  /* ---- Labels ----------------------------------------------------------- */
+  --label:        #0A1A33;   /* 17.4:1 on surface */
+  --label-2:      #45556B;   /*  7.6:1 on surface */
+  --label-3:      #5B6B80;   /*  5.4:1 on surface, 4.6:1 on canvas */
+  --placeholder:  #5B6B80;
+  --separator:    rgba(10, 26, 51, .09);
+  --separator-strong: rgba(10, 26, 51, .16);
+
+  /* ---- Fills ------------------------------------------------------------ */
+  --fill-hover:    rgba(10, 26, 51, .045);
+  --fill-press:    rgba(10, 26, 51, .085);
+  --fill-field:    rgba(10, 26, 51, .05);
+  --fill-skeleton: rgba(10, 26, 51, .07);
+
+  /* ---- Semantic colors -------------------------------------------------- */
+  --accent:        #1D5AD1;  /* icons, focus ring, unread dot (6.1:1)  */
+  --accent-fill:   #1D5AD1;  /* prominent button bg, white text 6.1:1   */
+  --accent-fill-hover: #1A51BD;
+  --accent-text:   #1A51BD;  /* links, 7.1:1                           */
+  --on-accent:     #FFFFFF;
+  --selection:     rgba(29, 90, 209, .12);
+  --selection-strong: rgba(29, 90, 209, .18);
+  --focus-ring:    rgba(29, 90, 209, .55);
+  --flag:          #A8781A;  /* champagne gold, darkened for 3.9:1     */
+  --danger:        #C42B26;  /* 5.6:1 */
+  --danger-fill:   #C42B26;
+  --success:       #1E8A4C;
+  --hydro-glow:    rgba(121, 198, 238, .55);
+
+  /* ---- Liquid Glass ----------------------------------------------------- */
+  --glass-blur:        28px;
+  --glass-saturate:    1.7;
+  --glass-brightness:  1.04;
+  --glass-fill:        rgba(248, 251, 255, .62);   /* regular variant      */
+  --glass-fill-thick:  rgba(250, 252, 255, .80);   /* menus, dialogs, login */
+  --glass-fill-clear:  rgba(255, 255, 255, .22);   /* over media only       */
+  --glass-tint:        rgba(121, 198, 238, .06);   /* hydro tint in the bulk */
+  --glass-edge:        rgba(255, 255, 255, .78);   /* top specular hairline */
+  --glass-edge-low:    rgba(255, 255, 255, .28);   /* bottom rim            */
+  --glass-rim:         rgba(10, 26, 51, .10);      /* outer hairline        */
+  --glass-sheen:       rgba(255, 255, 255, .55);   /* pointer highlight     */
+  --glass-caustic:     rgba(214, 186, 130, .22);   /* champagne caustic     */
+  --glass-fallback:    rgba(246, 249, 253, .97);   /* no backdrop-filter    */
+
+  /* ---- Shadows ---------------------------------------------------------- */
+  --shadow-hairline: 0 0 0 .5px var(--glass-rim);
+  --shadow-1: 0 1px 2px rgba(8, 24, 48, .06), 0 1px 1px rgba(8, 24, 48, .04);
+  --shadow-2: 0 1px 2px rgba(8, 24, 48, .05), 0 8px 24px -6px rgba(8, 24, 48, .14);
+  --shadow-3: 0 2px 6px rgba(8, 24, 48, .06), 0 24px 56px -12px rgba(8, 24, 48, .26);
+  --shadow-sheet: 0 1px 0 rgba(255,255,255,.6) inset, 0 1px 3px rgba(8, 24, 48, .05), 0 12px 40px -16px rgba(8, 24, 48, .16);
+
+  /* ---- Typography ------------------------------------------------------- */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "PingFang SC",
+             "Hiragino Sans GB", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI",
+             "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC",
+             Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+             "Hiragino Sans GB", "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI",
+             "Noto Sans CJK SC", "Noto Sans SC", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-brand: ui-serif, "New York", "Iowan Old Style", "Songti SC", "Noto Serif CJK SC",
+             "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  --text-caption: 11px;   /* minimum, labels under rail icons */
+  --text-small:   12px;
+  --text-footnote:13px;
+  --text-body:    14px;   /* desktop body; 16px on touch layouts */
+  --text-callout: 15px;
+  --text-title-3: 17px;
+  --text-title-2: 22px;
+  --text-title-1: 28px;
+  --leading-tight: 1.25;
+  --leading-body:  1.5;
+  --tracking-display: -0.012em;
+
+  /* ---- Radii (concentric: outer = inner + padding) ---------------------- */
+  --radius-xs:   6px;
+  --radius-sm:   10px;   /* rows, fields, small buttons */
+  --radius-md:   14px;   /* menus, toasts, chips group  */
+  --radius-lg:   18px;   /* content sheet               */
+  --radius-xl:   24px;   /* rail, dialogs, login panel  */
+  --radius-pill: 999px;
+
+  /* ---- Spacing (4-pt grid) --------------------------------------------- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+  --gutter: 10px;        /* gap between floating layers and window edge */
+  --rail-width: 72px;
+  --sidebar-width: 232px;
+  --list-width: 380px;
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --motion-scale: 1;     /* 0 disables, 0.6 = calmer. Set by config / reduced motion */
+  --dur-micro:   calc(140ms * var(--motion-scale));  /* press, hover, toggle      */
+  --dur-state:   calc(220ms * var(--motion-scale));  /* selection, indicator      */
+  --dur-present: calc(340ms * var(--motion-scale));  /* menus, dialogs, sheets    */
+  --dur-scene:   calc(520ms * var(--motion-scale));  /* login entrance            */
+  --dur-theme:   calc(320ms * var(--motion-scale));  /* light ⇄ dark crossfade     */
+
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);        /* default state change      */
+  --ease-out:      cubic-bezier(.16, 1, .3, 1);      /* things arriving           */
+  --ease-in:       cubic-bezier(.4, 0, 1, 1);        /* things leaving            */
+  --ease-sheet:    cubic-bezier(.32, .72, 0, 1);     /* sheets, compose           */
+  --ease-spring:   cubic-bezier(.34, 1.36, .64, 1);  /* fallback for the spring   */
+
+  /* ---- Asset slots & composition (replaceable without a rebuild) ------- */
+  --login-bg-image: none;      /* login uses assets/background.jpg via <img> */
+  --character-height: 92vh;     /* login character height */
+  --character-left:   5vw;      /* horizontal anchor      */
+  --character-bottom: 0px;
+  --character-opacity: 1;
+  --login-panel-right: 9vw;
+  --login-dim: .18;              /* dimming over background, 0–.5 */
+  --parallax-strength: 1;        /* 0 disables pointer depth      */
+}
+
+/* Real spring curve where the browser supports linear() easing (≈4% overshoot). */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, .009, .035 2.1%, .141 4.4%, .281 6.7%, .723 12.9%, .938 16.7%,
+      1.017 19.4%, 1.041 21.8%, 1.042 24.2%, 1.025 28.2%, 1.006 32.6%, .998 39.9%, 1);
+  }
+}
+
+/* ---- Dark appearance ---------------------------------------------------- */
+html.dark-mode {
+  color-scheme: dark;
+
+  --canvas:          #070E1B;
+  --canvas-tint-1:   rgba(121, 198, 238, .10);
+  --canvas-tint-2:   rgba(29, 90, 209, .16);
+  --surface:         #0D1828;
+  --surface-2:       #0A1422;
+  --bar-fill:        rgba(13, 24, 40, .72);
+  --sidebar-material: rgba(10, 20, 36, .38);
+
+  --label:        #E8EEF7;   /* 15.3:1 */
+  --label-2:      #A6B3C5;   /*  8.4:1 */
+  --label-3:      #909FB4;   /*  6.6:1 */
+  --placeholder:  #909FB4;
+  --separator:    rgba(200, 220, 255, .09);
+  --separator-strong: rgba(200, 220, 255, .16);
+
+  --fill-hover:    rgba(200, 220, 255, .055);
+  --fill-press:    rgba(200, 220, 255, .10);
+  --fill-field:    rgba(200, 220, 255, .07);
+  --fill-skeleton: rgba(200, 220, 255, .08);
+
+  --accent:        #6FA6FF;
+  --accent-fill:   #2C66DA;  /* white text 5.2:1 */
+  --accent-fill-hover: #3672E6;
+  --accent-text:   #8DB8FF;  /* 8.9:1 */
+  --selection:     rgba(111, 166, 255, .18);
+  --selection-strong: rgba(111, 166, 255, .26);
+  --focus-ring:    rgba(141, 184, 255, .7);
+  --flag:          #E2C27F;
+  --danger:        #FF7A72;
+  --danger-fill:   #D9362F;
+  --success:       #4CC38A;
+  --hydro-glow:    rgba(121, 198, 238, .35);
+
+  --glass-fill:        rgba(22, 36, 62, .58);
+  --glass-fill-thick:  rgba(14, 24, 42, .84);
+  --glass-fill-clear:  rgba(10, 20, 36, .26);
+  --glass-tint:        rgba(121, 198, 238, .05);
+  --glass-edge:        rgba(255, 255, 255, .22);
+  --glass-edge-low:    rgba(255, 255, 255, .06);
+  --glass-rim:         rgba(0, 0, 0, .45);
+  --glass-sheen:       rgba(170, 215, 255, .16);
+  --glass-caustic:     rgba(214, 186, 130, .14);
+  --glass-fallback:    rgba(14, 24, 42, .97);
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-2: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -6px rgba(0, 0, 0, .5);
+  --shadow-3: 0 2px 6px rgba(0, 0, 0, .35), 0 28px 64px -12px rgba(0, 0, 0, .65);
+  --shadow-sheet: 0 1px 0 rgba(255,255,255,.04) inset, 0 12px 40px -16px rgba(0, 0, 0, .6);
+}
+
+/* ---- Accessibility preferences ----------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-scale: 0.001; --parallax-strength: 0; }
+}
+:root[data-motion="reduced"] { --motion-scale: 0.001; --parallax-strength: 0; }
+
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: #2F3E52; --label-3: #3F4E63;
+    --separator: rgba(10, 26, 51, .22);
+    --glass-fill: var(--glass-fallback); --glass-fill-thick: var(--glass-fallback);
+    --glass-rim: rgba(10, 26, 51, .45);
+  }
+  html.dark-mode {
+    --label-2: #C6D1DF; --label-3: #B3C0D1;
+    --separator: rgba(200, 220, 255, .26);
+    --glass-rim: rgba(200, 220, 255, .4);
+  }
+}

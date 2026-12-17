@@ -1,0 +1,7 @@
+# Local tooling settings
+.claude/
+# Release ZIPs are attached to GitHub Releases, not committed
+dist/
+.DS_Store
+__pycache__/
+*.pyc

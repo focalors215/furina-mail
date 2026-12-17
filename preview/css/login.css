@@ -1,0 +1,243 @@
+/* ==========================================================================
+   Furina Mail — Login scene
+   Depth planes: background (6) · shade · character (14) · glass panel (fixed)
+   The panel never moves with the pointer; only the scene behind it does.
+   ========================================================================== */
+
+.fm-login {
+  --login-field-bg: rgba(255, 255, 255, .55);
+  --login-placeholder: #4A5A70;   /* 5.7:1 on the field over a black backdrop */
+  background: #05142B;
+  overflow-x: hidden;
+}
+html.dark-mode .fm-login {
+  --login-field-bg: rgba(4, 10, 22, .28);
+  --login-placeholder: #A6B3C5;   /* 4.6:1 on the field over a white backdrop */
+}
+
+/* ---- Scene ------------------------------------------------------------- */
+.scene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.scene-plane {
+  position: absolute;
+  translate: 0 0;
+  transition: translate 1100ms var(--ease-out);
+  will-change: translate;
+}
+.scene-bg {
+  inset: -2.5%;
+  background-image: var(--login-bg-image), url("../img/placeholder/background.svg");
+  background-size: cover, cover;
+  background-position: center, center;
+  scale: 1.04;
+}
+.scene-shade {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(60% 50% at 0% 0%, rgba(3, 10, 24, .38), transparent 70%),
+    linear-gradient(90deg, rgba(3, 10, 24, 0) 45%, rgba(3, 10, 24, .30) 100%),
+    linear-gradient(0deg, rgba(3, 10, 24, .35), transparent 35%),
+    rgba(3, 10, 24, var(--login-dim));
+}
+.scene-character {
+  left: var(--character-left);
+  bottom: var(--character-bottom);
+  height: var(--character-height);
+  opacity: var(--character-opacity);
+}
+.scene-character img { height: 100%; width: auto; max-width: none; }
+.scene-character::after {   /* contact shadow grounds the figure */
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: -2%; height: 6%;
+  background: radial-gradient(closest-side, rgba(2, 8, 20, .55), transparent);
+  z-index: -1;
+}
+.scene-character.is-placeholder img { opacity: .9; }
+
+/* ---- Brand ------------------------------------------------------------- */
+.brand {
+  position: fixed; z-index: 2;
+  top: calc(28px + env(safe-area-inset-top)); left: calc(36px + env(safe-area-inset-left));
+  display: flex; align-items: center; gap: 10px;
+  color: #fff;
+}
+.brand-mark { width: 30px; height: 30px; filter: drop-shadow(0 2px 8px rgba(0, 20, 60, .35)); }
+.brand-name {
+  font-family: var(--font-brand);
+  font-size: 21px; font-weight: 500; letter-spacing: .01em;
+  text-shadow: 0 1px 14px rgba(0, 12, 32, .45);
+}
+
+/* ---- Stage & panel ---------------------------------------------------- */
+.stage {
+  position: relative; z-index: 1;
+  min-height: 100vh; min-height: 100dvh;
+  display: grid; align-items: center; justify-items: end;
+  padding: 96px var(--login-panel-right) 48px 48px;
+}
+.panel {
+  width: min(392px, 100%);
+  border-radius: 30px;
+  --sheen-size: 320px;
+}
+.panel-inner { padding: 36px 32px 22px; }
+.panel-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-title-1); line-height: 1.15; font-weight: 600;
+  letter-spacing: var(--tracking-display);
+}
+.panel-sub { margin: 8px 0 28px; font-size: var(--text-callout); color: var(--label-2); }
+
+/* Grouped fields — Roundcube renders a table; we lay it out as one inset group */
+.field-group, .field-group tbody, .field-group tr, .field-group td { display: block; }
+.field-group {
+  width: 100%; border-spacing: 0;
+  border-radius: 14px;
+  background: var(--login-field-bg);
+  box-shadow: inset 0 0 0 .5px var(--separator-strong);
+  transition: box-shadow var(--dur-micro) var(--ease-standard);
+}
+.field-group tr { position: relative; }
+.field-group tr + tr::before {
+  content: ""; position: absolute; left: 14px; right: 0; top: 0; height: .5px;
+  background: var(--separator-strong);
+}
+.field-group tr::after {   /* focus ring per row */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-micro) var(--ease-standard);
+}
+.field-group tr:first-child { border-radius: 14px 14px 0 0; }
+.field-group tr:last-child  { border-radius: 0 0 14px 14px; }
+.field-group tr:focus-within::after { opacity: 1; }
+.field-group td.title { padding: 10px 14px 0; }
+.field-group label {
+  font-size: var(--text-small); font-weight: 600; color: var(--label-2);
+  transition: color var(--dur-micro) var(--ease-standard);
+}
+.field-group tr:focus-within label { color: var(--accent-text); }
+.field-group td.input { position: relative; }
+.field-group input {
+  width: 100%; border: 0; background: transparent;
+  padding: 2px 14px 11px;
+  font-size: 16px;               /* 16px keeps iOS from zooming on focus */
+  line-height: 1.4;
+  color: var(--label);
+}
+.field-group input::placeholder { color: var(--login-placeholder); }
+.field-group input:focus, .field-group input:focus-visible { outline: none; }
+.field-group input[type="password"], .field-group input[name="_pass"] { padding-right: 48px; }
+.reveal {
+  position: absolute; right: 6px; bottom: 4px;
+  width: 36px; height: 36px; border-radius: 10px;
+  display: grid; place-items: center;
+  color: var(--label-2);
+  transition: background-color var(--dur-micro) var(--ease-standard), transform var(--dur-micro) var(--ease-standard);
+}
+.reveal:hover { background: var(--fill-hover); color: var(--label); }
+.reveal:active { transform: scale(.92); }
+
+/* Error message: grows open without jumping the layout */
+.login-error {
+  display: grid; grid-template-rows: 0fr; opacity: 0;
+  transition: grid-template-rows var(--dur-state) var(--ease-standard), opacity var(--dur-state) var(--ease-standard);
+}
+.login-error-inner {
+  min-height: 0; overflow: hidden;
+  display: flex; align-items: flex-start; gap: 6px;
+  color: var(--danger); font-size: var(--text-footnote); line-height: 1.4;
+}
+.login-error-inner svg { margin-top: 2px; }
+.is-error .login-error { grid-template-rows: 1fr; opacity: 1; }
+.is-error .login-error-inner { padding-top: 12px; }
+.is-error .field-group { box-shadow: inset 0 0 0 1px var(--danger); }
+.is-shaking .field-group { animation: fm-nudge 380ms var(--ease-standard); }
+@keyframes fm-nudge {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  45% { transform: translateX(6px); }
+  70% { transform: translateX(-3px); }
+}
+
+/* Submit with a calm loading state: label fades, spinner arrives, width never changes */
+.formbuttons { margin: 20px 0 0; }
+#rcmloginsubmit {
+  position: relative; display: grid; place-items: center;
+  width: 100%; min-height: 48px; border-radius: 14px;
+  font-size: 16px; font-weight: 600; letter-spacing: .02em;
+}
+#rcmloginsubmit > * { grid-area: 1 / 1; transition: opacity var(--dur-state) var(--ease-standard), transform var(--dur-state) var(--ease-standard); }
+#rcmloginsubmit .spinner { opacity: 0; transform: scale(.6); }
+#rcmloginsubmit[aria-busy="true"] { cursor: progress; }
+#rcmloginsubmit[aria-busy="true"] .label { opacity: 0; transform: scale(.94); }
+#rcmloginsubmit[aria-busy="true"] .spinner { opacity: 1; transform: none; }
+#rcmloginsubmit:active { transform: scale(.98); }
+
+#login-footer {
+  margin-top: 22px; text-align: center;
+  font-size: var(--text-small); color: var(--label-2);
+}
+
+/* ---- Entrance ---------------------------------------------------------- */
+.fm-login:not(.is-ready) .scene-bg,
+.fm-login:not(.is-ready) .scene-character,
+.fm-login:not(.is-ready) .panel,
+.fm-login:not(.is-ready) .brand { opacity: 0; }
+
+.is-ready .scene-bg        { animation: fm-bg-in calc(var(--dur-scene) * 1.4) var(--ease-out) both; }
+.is-ready .scene-character { animation: fm-rise calc(var(--dur-scene) * 1.1) var(--ease-out) 80ms both; }
+.is-ready .brand           { animation: fm-fade var(--dur-present) var(--ease-out) 200ms both; }
+.is-ready .panel           { animation: fm-panel-in var(--dur-present) var(--ease-out) 140ms both; }
+.is-ready .panel-inner > * { animation: fm-item-in var(--dur-present) var(--ease-out) both; }
+.is-ready .panel-inner > :nth-child(1) { animation-delay: 220ms; }
+.is-ready .panel-inner > :nth-child(2) { animation-delay: 260ms; }
+.is-ready .panel-inner > :nth-child(3) { animation-delay: 300ms; }
+.is-ready .panel-inner > :nth-child(4) { animation-delay: 340ms; }
+
+@keyframes fm-bg-in    { from { opacity: 0; scale: 1.12; } to { opacity: 1; scale: 1.04; } }
+@keyframes fm-rise     { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fm-fade     { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fm-panel-in { from { opacity: 0; transform: translateY(16px) scale(.975); } to { opacity: 1; transform: none; } }
+@keyframes fm-item-in  { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ---- Narrow: character above, panel as a bottom card ------------------- */
+@media (max-width: 860px) {
+  .stage {
+    align-items: end; justify-items: center;
+    padding: 96px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .panel { width: min(440px, 100%); border-radius: 28px; }
+  .panel-inner { padding: 28px 22px 18px; }
+  .panel-sub { margin-bottom: 22px; }
+  .scene-character {
+    left: 0; right: 0; bottom: auto; top: 4vh;
+    height: 64vh;
+    display: flex; justify-content: center;
+  }
+  .scene-character img {
+    -webkit-mask-image: linear-gradient(#000 62%, transparent 96%);
+            mask-image: linear-gradient(#000 62%, transparent 96%);
+  }
+  .scene-character::after { display: none; }
+  .scene-shade {
+    background:
+      radial-gradient(70% 40% at 0% 0%, rgba(3, 10, 24, .35), transparent 70%),
+      linear-gradient(0deg, rgba(3, 10, 24, .55), transparent 55%),
+      rgba(3, 10, 24, var(--login-dim));
+  }
+  .brand { top: calc(18px + env(safe-area-inset-top)); left: calc(20px + env(safe-area-inset-left)); }
+}
+@media (max-height: 560px) and (max-width: 1000px) {
+  .scene-character { display: none; }
+  .stage { align-items: center; padding-top: 72px; }
+}
+
+/* ---- Reduced motion: no travel, no parallax --------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .scene-plane { transition: none; }
+  .is-ready .scene-bg, .is-ready .scene-character, .is-ready .panel,
+  .is-ready .panel-inner > *, .is-ready .brand { animation-name: fm-fade; }
+  .is-shaking .field-group { animation: none; }
+}
+:root[data-motion="reduced"] .scene-plane { transition: none; }

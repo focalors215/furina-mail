@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Furina Mail — Liquid Glass material
+   Functional layer only: rail, toolbars, search, menus, dialogs, toasts,
+   compose sheet chrome, login panel. Never on reading content.
+
+   Layers, bottom → top
+   1. backdrop: blur + saturation + slight brightness (the "lens")
+   2. fill:     translucent body + faint hydro tint
+   3. rim:      gradient hairline, bright top-left → champagne bottom-right (::before)
+   4. depth:    inset top specular + inset bottom catch-light + outer hairline + soft shadow
+   5. sheen:    pointer-driven radial highlight (::after, opacity only)
+   6. refract:  Chromium-only SVG displacement at the edges (js/glass.js), optional
+   ========================================================================== */
+
+.lg {
+  --_fill: var(--glass-fill);
+  --_blur: var(--glass-blur);
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%),
+    linear-gradient(var(--glass-tint), var(--glass-tint)),
+    var(--_fill);
+  -webkit-backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+          backdrop-filter: blur(var(--_blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-edge),
+    inset 0 -1px 0 0 var(--glass-edge-low),
+    0 0 0 .5px var(--glass-rim),
+    var(--shadow-2);
+  transition:
+    background-color var(--dur-theme) var(--ease-standard),
+    box-shadow var(--dur-state) var(--ease-standard);
+}
+
+/* Variants */
+.lg--thick { --_fill: var(--glass-fill-thick); }
+.lg--clear { --_fill: var(--glass-fill-clear); --_blur: 14px; }
+.lg--float { box-shadow:
+    inset 0 1px 0 0 var(--glass-edge),
+    inset 0 -1px 0 0 var(--glass-edge-low),
+    0 0 0 .5px var(--glass-rim),
+    var(--shadow-3); }
+
+/* 3. Gradient rim — light enters top-left, leaves as a warm champagne caustic */
+.lg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(var(--rim-angle, 140deg),
+      rgba(255,255,255,.85) 0%,
+      rgba(255,255,255,.18) 28%,
+      rgba(255,255,255,0) 52%,
+      rgba(255,255,255,.06) 74%,
+      var(--glass-caustic) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  z-index: 1;
+}
+html.dark-mode .lg::before {
+  background: linear-gradient(var(--rim-angle, 140deg),
+      rgba(200,230,255,.34) 0%,
+      rgba(200,230,255,.08) 30%,
+      rgba(255,255,255,0) 55%,
+      var(--glass-caustic) 100%);
+}
+
+/* 5. Pointer sheen — a soft caustic that follows the pointer, opacity-only */
+.lg[data-sheen]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(var(--sheen-size, 220px) circle at var(--mx, 50%) var(--my, -40%),
+              var(--glass-sheen), transparent 70%);
+  opacity: var(--sheen, 0);
+  transition: opacity var(--dur-state) var(--ease-standard);
+  pointer-events: none;
+  z-index: 0;
+  mix-blend-mode: soft-light;
+}
+html.dark-mode .lg[data-sheen]::after { mix-blend-mode: screen; }
+
+/* Content inside glass sits above the decorative layers */
+.lg > * { position: relative; z-index: 2; }
+
+/* ---- Interactive glass controls (buttons that are themselves glass) --- */
+.lg-btn {
+  transition:
+    transform var(--dur-micro) var(--ease-standard),
+    background-color var(--dur-micro) var(--ease-standard),
+    box-shadow var(--dur-micro) var(--ease-standard);
+}
+.lg-btn:active { transform: scale(.96); }
+
+/* ---- Fallbacks --------------------------------------------------------- */
+/* No backdrop-filter (old Firefox ESR, some Android webviews) */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .lg, .lg--thick, .lg--clear { --_fill: var(--glass-fallback); }
+}
+/* People who asked for less transparency, or more contrast */
+@media (prefers-reduced-transparency: reduce) {
+  .lg { --_fill: var(--glass-fallback) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lg[data-sheen]::after { display: none; }
+}
+:root[data-transparency="reduced"] .lg { --_fill: var(--glass-fallback) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-transparency="reduced"] .lg[data-sheen]::after { display: none; }
+@media (prefers-contrast: more) {
+  .lg::before { display: none; }
+  .lg { box-shadow: 0 0 0 1px var(--glass-rim), var(--shadow-2); }
+}
+/* Windows High Contrast / forced colors */
+@media (forced-colors: active) {
+  .lg { background: Canvas; border: 1px solid CanvasText; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lg::before, .lg::after { display: none; }
+}
+
+/* 6. Edge refraction — set by js/glass.js on Chromium only */
+.lg.is-refracting {
+  -webkit-backdrop-filter: var(--refract) blur(var(--_blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+          backdrop-filter: var(--refract) blur(var(--_blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+}
+
+/* Bar variant — toolbars that sit flush against a sheet edge. No outer shadow,
+   no rim; a hairline appears only once content scrolls beneath (scroll edge). */
+.lg--bar {
+  box-shadow: inset 0 1px 0 0 var(--glass-edge), 0 .5px 0 0 transparent;
+  transition: box-shadow var(--dur-state) var(--ease-standard);
+}
+.lg--bar::before { display: none; }
+.lg--bar.is-scrolled { box-shadow: inset 0 1px 0 0 var(--glass-edge), 0 .5px 0 0 var(--separator-strong); }

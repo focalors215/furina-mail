@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Furina Mail · 收件箱</title>
+  <link rel="icon" href="img/placeholder/logo.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/glass.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="fm-app task-mail" data-page="mail" data-task="mail">
+
+<div id="layout">
+
+  <!-- ===== Task rail (Elastic: #layout-menu) ===== -->
+  <div id="layout-menu" class="lg lg--float" data-sheen>
+    <h2 id="aria-label-tasknav" class="visually-hidden">应用导航</h2>
+    <div class="popover-header">
+      <img id="logo" src="img/logo.png" alt="Furina Mail" width="32" height="32"
+           onerror="this.onerror=null;this.src='img/placeholder/logo.svg'">
+    </div>
+    <div id="taskmenu" class="menu toolbar" role="navigation" aria-labelledby="aria-label-tasknav">
+      <span class="action-buttons">
+        <a href="#compose" class="compose" data-cmd="compose" title="撰写新邮件">
+          <svg class="i"><use href="#i-compose"/></svg><span class="inner">写邮件</span>
+        </a>
+      </span>
+      <span class="tasks">
+        <span class="nav-indicator" aria-hidden="true"></span>
+        <a href="#mail" class="mail selected" data-task="mail" aria-current="page"><svg class="i i-lg"><use href="#i-mail"/></svg><span class="inner">邮件</span></a>
+        <a href="#contacts" class="contacts" data-task="contacts"><svg class="i i-lg"><use href="#i-contacts"/></svg><span class="inner">联系人</span></a>
+        <a href="#settings" class="settings" data-task="settings"><svg class="i i-lg"><use href="#i-settings"/></svg><span class="inner">设置</span></a>
+      </span>
+      <span class="special-buttons">
+        <a href="#theme" class="theme" data-cmd="theme" title="深色模式"><svg class="i"><use href="#i-moon"/></svg><span class="inner">深色模式</span></a>
+        <a href="#account" class="account" data-cmd="account" title="账户" aria-haspopup="menu">
+          <span class="avatar"><img src="img/avatar.png" alt="" onerror="this.remove()"><span>F</span></span>
+          <span class="inner">账户</span>
+        </a>
+      </span>
+    </div>
+  </div>
+
+  <div class="task-pane" data-for="mail">
+  <!-- ===== Folders (Elastic: #layout-sidebar) ===== -->
+  <div id="layout-sidebar" class="listbox col-sidebar" role="navigation" aria-labelledby="aria-label-folderlist">
+    <div class="header">
+      <a class="icon-btn back-list-button" href="#back" aria-label="返回"><svg class="i"><use href="#i-back"/></svg></a>
+      <span class="header-title username">furina@example.com</span>
+      <button class="icon-btn sidebar-menu" data-cmd="folder-actions" aria-label="文件夹操作" aria-haspopup="menu"><svg class="i"><use href="#i-more"/></svg></button>
+    </div>
+    <h2 id="aria-label-folderlist" class="visually-hidden">邮件夹</h2>
+    <div id="folderlist-content" class="scroller">
+      <ul id="mailboxlist" class="treelist listing folderlist" role="tree"></ul>
+    </div>
+    <div class="footer">
+      <div id="quotadisplay" class="quota-widget" title="已用 1.2 GB，共 30 GB">
+        <span class="bar"><span style="width:4%"></span></span>
+        <span class="count">已用 1.2 GB · 共 30 GB</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Message list (Elastic: #layout-list) ===== -->
+  <div id="layout-list" class="listbox col-list selected">
+    <div class="list-chrome lg lg--bar">
+      <div id="messagelist-header" class="header">
+        <button class="icon-btn back-sidebar-button folders" data-cmd="folders" aria-label="邮件夹"><svg class="i"><use href="#i-sidebar"/></svg></button>
+        <button class="icon-btn task-menu-button" data-cmd="menu" aria-label="菜单"><svg class="i"><use href="#i-menu"/></svg></button>
+        <div class="header-title"><h2 id="folder-title">收件箱</h2><span id="folder-meta">4 封未读</span></div>
+        <div class="toolbar menu" role="toolbar" aria-label="列表操作">
+          <button class="icon-btn select" data-cmd="select" aria-label="选择" aria-pressed="false" title="选择"><svg class="i"><use href="#i-select"/></svg></button>
+          <button class="icon-btn options" data-cmd="list-options" aria-label="列表选项" aria-haspopup="menu" title="列表选项"><svg class="i"><use href="#i-filter"/></svg></button>
+          <button class="icon-btn refresh" data-cmd="refresh" aria-label="刷新" title="刷新"><svg class="i"><use href="#i-refresh"/></svg></button>
+        </div>
+      </div>
+      <div class="searchbar menu" role="search">
+        <label for="mailsearchform" class="visually-hidden">搜索邮件</label>
+        <svg class="i i-sm search-glyph"><use href="#i-search"/></svg>
+        <input id="mailsearchform" type="search" placeholder="搜索" autocomplete="off" spellcheck="false">
+        <button class="icon-btn search-options" data-cmd="search-options" aria-label="搜索选项" aria-haspopup="menu"><svg class="i i-sm"><use href="#i-chevron"/></svg></button>
+        <button class="icon-btn search-reset" data-cmd="search-reset" aria-label="清除搜索" hidden><svg class="i i-sm"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="search-scope"><div>
+        <div class="segmented" role="group" aria-label="搜索范围">
+          <button type="button" data-scope="subject" aria-pressed="true">主题</button>
+          <button type="button" data-scope="from" aria-pressed="false">发件人</button>
+          <button type="button" data-scope="text" aria-pressed="false">全文</button>
+        </div>
+      </div></div>
+      <div class="chrome-pad"></div>
+    </div>
+    <div id="messagelist-content" class="scroller" tabindex="-1">
+      <h2 id="aria-label-messagelist" class="visually-hidden">邮件列表</h2>
+      <table id="messagelist" class="listing messagelist widescreen" role="grid" aria-labelledby="aria-label-messagelist" aria-multiselectable="true">
+        <tbody></tbody>
+      </table>
+      <div class="listing-empty" hidden><svg class="i i-lg"><use href="#i-drop"/></svg><p>这里很安静。</p></div>
+    </div>
+  </div>
+
+  <!-- ===== Reading pane (Elastic: #layout-content) ===== -->
+  <div id="layout-content" class="col-content" aria-live="polite">
+    <div class="header lg" role="toolbar" aria-label="邮件操作" data-sheen>
+      <button class="icon-btn back-list-button" data-cmd="back" aria-label="返回"><svg class="i"><use href="#i-back"/></svg></button>
+      <span class="toolbar-group">
+        <button class="icon-btn" data-cmd="reply" title="回复" aria-label="回复"><svg class="i"><use href="#i-reply"/></svg></button>
+        <button class="icon-btn" data-cmd="reply-all" title="回复全部" aria-label="回复全部"><svg class="i"><use href="#i-replyall"/></svg></button>
+        <button class="icon-btn" data-cmd="forward" title="转发" aria-label="转发"><svg class="i"><use href="#i-forward"/></svg></button>
+      </span>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="toolbar-group">
+        <button class="icon-btn" data-cmd="archive" title="归档" aria-label="归档"><svg class="i"><use href="#i-archive"/></svg></button>
+        <button class="icon-btn is-danger" data-cmd="delete" title="删除" aria-label="删除"><svg class="i"><use href="#i-trash"/></svg></button>
+        <button class="icon-btn" data-cmd="flag" title="标记" aria-label="标记" aria-pressed="false"><svg class="i"><use href="#i-flag"/></svg></button>
+        <button class="icon-btn" data-cmd="more" title="更多操作" aria-label="更多操作" aria-haspopup="menu"><svg class="i"><use href="#i-more"/></svg></button>
+      </span>
+    </div>
+    <div class="iframe-wrapper scroller" id="message-view"></div>
+  </div>
+
+  </div>
+  <!-- ===== Contacts and Settings reuse the same three columns (filled by js/app.js) ===== -->
+  <div class="task-pane" data-for="contacts" hidden></div>
+  <div class="task-pane" data-for="settings" hidden></div>
+</div>
+
+<!-- Compose sheet (Elastic: action-compose) -->
+<div id="compose-layer" class="compose-layer" hidden>
+  <div class="compose-scrim" data-cmd="compose-close"></div>
+  <section class="compose-sheet lg lg--thick lg--float" role="dialog" aria-modal="true" aria-labelledby="compose-title">
+    <header class="compose-head lg">
+      <button class="btn btn-plain" data-cmd="compose-close">取消</button>
+      <h2 id="compose-title">新邮件</h2>
+      <button class="btn btn-primary send" data-cmd="send"><svg class="i i-sm"><use href="#i-sent"/></svg>发送</button>
+    </header>
+    <form class="compose-form" autocomplete="off" onsubmit="return false">
+      <div class="compose-row"><label for="_to">收件人</label><div class="recipient-input"><ul class="recipients"></ul><input id="_to" type="email" spellcheck="false" placeholder="姓名或邮件地址"></div><button type="button" class="btn btn-plain cc-toggle" data-cmd="cc">抄送</button></div>
+      <div class="compose-row" id="cc-row" hidden><label for="_cc">抄送</label><input id="_cc" type="text"></div>
+      <div class="compose-row"><label for="_subject">主题</label><input id="_subject" type="text"></div>
+      <div class="compose-row from"><label>发件人</label><span class="from-value">Furina &lt;furina@example.com&gt;</span></div>
+      <div class="compose-editor-toolbar" role="toolbar" aria-label="格式">
+        <button type="button" class="icon-btn" aria-label="添加附件" title="添加附件"><svg class="i"><use href="#i-clip"/></svg></button>
+        <button type="button" class="icon-btn" aria-label="插入签名" title="插入签名"><svg class="i"><use href="#i-pen"/></svg></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-plain" data-cmd="save-draft">存为草稿</button>
+      </div>
+      <textarea id="composebody" aria-label="邮件正文" placeholder="写点什么……"></textarea>
+    </form>
+  </section>
+</div>
+
+<!-- Floating action button (Elastic creates #floating-action-button on phones) -->
+<button id="floating-action-button" class="fab" data-cmd="compose" aria-label="撰写新邮件"><svg class="i i-lg"><use href="#i-compose"/></svg></button>
+
+<!-- Popup menus, dialogs and the message stack are created by js/app.js -->
+<div id="messagestack" aria-live="polite"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/glass.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/preview-kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<roundcube:include file="includes/layout.html" />
+<roundcube:add_label name="furina_signing_in" />
+<roundcube:add_label name="furina_show_password" />
+<roundcube:add_label name="furina_hide_password" />
+
+<script>document.documentElement.classList.add('fm-js')</script>
+
+<h1 class="voice"><roundcube:object name="productname" /> <roundcube:label name="login" /></h1>
+
+<!-- Furina Mail: decorative scene, three depth planes. Replace files in assets/ to change it. -->
+<div class="fm-scene" aria-hidden="true">
+	<div class="fm-plane fm-bg" data-depth="6"><img src="/assets/background.jpg" alt="" decoding="async"></div>
+	<div class="fm-shade"></div>
+	<div class="fm-plane fm-character" data-depth="14"><img src="/assets/character.png" alt="" decoding="async"></div>
+</div>
+
+<div id="layout-content" class="selected no-navbar" role="main">
+	<header class="fm-brand">
+		<roundcube:object name="logo" src="/assets/logo.png" id="logo" alt="" />
+		<span class="fm-brand-name"><roundcube:object name="productname" /></span>
+	</header>
+
+	<section class="fm-panel lg lg--thick lg--float" data-sheen data-refract="34" data-bezel="26" aria-labelledby="fm-login-title">
+		<div class="fm-panel-inner">
+			<h2 id="fm-login-title" class="fm-panel-title"><roundcube:label name="furina_welcome" /></h2>
+			<p class="fm-panel-sub"><roundcube:label name="furina_tagline" /></p>
+
+			<roundcube:form id="login-form" name="login-form" method="post" class="propform">
+			<roundcube:object name="loginform" form="login-form" size="40" submit=true class="form-control" />
+				<div class="fm-login-error" role="alert" aria-live="assertive"><div class="fm-login-error-inner"><span class="fm-login-error-text"></span></div></div>
+				<div id="login-footer" role="contentinfo">
+					<roundcube:object name="productname" condition="config:display_product_info &gt; 0" />
+					<roundcube:object name="version" condition="config:display_product_info == 2" />
+					<roundcube:if condition="config:support_url" />
+						&nbsp;&bull;&nbsp; <a href="<roundcube:var name='config:support_url' />" target="_blank" rel="noopener" class="support-link"><roundcube:label name="support" /></a>
+					<roundcube:endif />
+					<roundcube:container name="loginfooter" id="login-footer" />
+				</div>
+			</form>
+		</div>
+	</section>
+</div>
+
+<noscript>
+	<p class="noscriptwarning"><roundcube:label name="noscriptwarning" /></p>
+</noscript>
+
+<roundcube:include file="includes/footer.html" />

@@ -1,0 +1,175 @@
+/**
+ * Furina Mail — palette for Elastic's LESS variables.
+ * Imported after Elastic's sources: LESS uses the last definition of a variable
+ * everywhere, so every Elastic colour (light and dark) follows these values.
+ * Values mirror styles/tokens.css; text pairs are contrast-checked (≥ 4.5:1).
+ */
+
+// ---- Brand -----------------------------------------------------------------
+@color-main:                #1D5AD1;   // 宝石蓝
+@color-main-dark:           #0A1A33;   // 深海蓝
+@color-black:               #0A1A33;
+@color-font:                #0A1A33;
+@color-link:                #1A51BD;
+@color-link-hover:          #143F96;
+@color-border:              #D6DEEA;
+@color-error:               #C42B26;
+@color-success:             #1E8A4C;
+@color-warning:             #E0A526;
+
+@color-black-shade-text:    #5B6B80;
+@color-black-shade-border:  #DCE3EE;
+@color-black-shade-bg:      #EEF2F8;
+
+// ---- Layout (surfaces are finished in furina.css) ----------------------------
+@color-layout-border:               #E3E9F2;
+@color-layout-header:               @color-font;
+@color-layout-sidebar-background:   #FFFFFF;
+@color-layout-list-background:      #FFFFFF;
+@color-layout-content-background:   #FFFFFF;
+@color-layout-header-background:    #FFFFFF;
+@color-layout-footer-background:    #FFFFFF;
+@color-layout-mobile-header-background: #FFFFFF;
+@color-layout-mobile-footer-background: #FFFFFF;
+
+@color-taskmenu-background:                     #F3F7FC;
+@color-taskmenu-button:                         #45556B;
+@color-taskmenu-button-selected:                #1A51BD;
+@color-taskmenu-button-action:                  #FFFFFF;
+@color-taskmenu-button-selected-background:     transparent;
+@color-taskmenu-button-action-background:       @color-main;
+@color-taskmenu-button-hover:                   @color-font;
+@color-taskmenu-button-selected-hover:          #1A51BD;
+@color-taskmenu-button-action-hover:            #FFFFFF;
+@color-taskmenu-button-background-hover:        fadeout(@color-font, 95.5%);
+@color-taskmenu-button-action-background-hover: #1A51BD;
+@color-taskmenu-button-logout:                  #45556B;
+@color-taskmenu-button-logout-hover:            @color-error;
+
+@color-toolbar-button:                  #45556B;
+@color-toolbar-button-background-hover: fadeout(@color-font, 95.5%);
+@color-searchbar-background:            #F1F4F9;
+
+@color-menu-hover:               #FFFFFF;
+@color-menu-hover-background:    @color-main;
+
+// ---- Lists -------------------------------------------------------------------
+@color-list:                        @color-font;
+@color-list-selected:               @color-font;
+@color-list-selected-background:    #E4EBFA;   // sapphire 12% on white
+@color-list-flagged:                #A8781A;   // champagne gold, darkened
+@color-list-deleted:                fadeout(@color-font, 50%);
+@color-list-secondary:              #5B6B80;
+@color-list-droptarget-background:  #E6F3FB;
+@color-list-focus-indicator:        @color-main;
+@color-list-border:                 #EEF2F8;
+@color-list-badge:                  #FFFFFF;
+@color-list-badge-background:       @color-main;
+@color-list-recent:                 @color-main;
+@color-list-recent-badge:           #FFFFFF;
+@color-list-recent-badge-background: @color-main;
+@color-list-pagenav:                #5B6B80;
+@color-list-icon:                   #5B6B80;
+@color-list-unread-status:          @color-main;
+@color-attachmentlist-border:       #E3E9F2;
+@color-attachmentlist-background:   #F6F9FD;
+@color-drag-layer:                  #FFFFFF;
+@color-drag-layer-background:       @color-main;
+@color-drag-layer-shadow:           fadeout(#081830, 80%);
+
+// ---- Messages, popovers, dialogs ----------------------------------------------
+@color-message-background:          #F6F9FD;
+@color-message-link:                @color-link;
+@color-message-information:         @color-main;
+@color-message-loading:             #45556B;
+@color-popover-shadow:              fadeout(#081830, 82%);
+@color-popover-separator:           #5B6B80;
+@color-popover-separator-background: #EEF2F8;
+@color-popover-mobile-header:               @color-font;
+@color-popover-mobile-header-background:    #F3F7FC;
+@color-popover-mobile-dropbutton-background: #EEF2F8;
+@color-dialog-overlay-background:   fade(#06101F, 28%);
+@color-dialog-header:               @color-font;
+@color-dialog-header-border:        #E3E9F2;
+@color-spinner-circle:              #E3E9F2;
+@color-spinner-item:                @color-main;
+
+// ---- Forms ---------------------------------------------------------------------
+@color-input:                       @color-font;
+@color-input-border:                #CDD6E3;
+@color-input-border-focus:          @color-main;
+@color-input-border-focus-shadow:   fadeout(@color-main, 82%);
+@color-input-addon-background:      #EEF2F8;
+@color-recipient-input-border:      #CDD6E3;
+@color-recipient-input-background:  #E4EBFA;
+@color-input-placeholder:           #5B6B80;
+@color-checkbox:                    @color-main;
+@color-checkbox-checked:            @color-main;
+@color-checkbox-checked-disabled:   #8FA9DD;
+@color-form-hint:                   #5B6B80;
+@color-btn-secondary:               #FFFFFF;
+@color-btn-secondary-background:    #45556B;
+@color-btn-primary-background:      @color-main;
+@color-quota-value:                 @color-main;
+
+// ---- Message content -------------------------------------------------------------
+@color-blockquote-background:       #F6F9FD;
+@color-blockquote-0:                #8A6A2A;   // champagne, 5.0:1
+@color-blockquote-1:                #1E6B44;
+@color-blockquote-2:                #9C3A2E;
+@color-mail-signature:              #5B6B80;
+@color-mail-headers:                #5B6B80;
+@color-messagepart-border:          #E3E9F2;
+@color-messagepart-background:      #F6F9FD;
+@color-scrollbar-thumb:             #C6D0DD;
+@color-scrollbar-track:             transparent;
+@color-datepicker-highlight-background: #E4EBFA;
+
+// ---- Dark appearance ----------------------------------------------------------------
+@color-dark-main:           #2C66DA;
+@color-dark-background:     #0D1828;
+@color-dark-font:           #E8EEF7;
+@color-dark-border:         #24344C;
+@color-dark-hint:           #909FB4;
+@color-dark-information:    #1E3E7A;
+@color-dark-success:        #175C37;
+@color-dark-warning:        #7A5A14;
+@color-dark-error:          #8A1F1B;
+
+@color-dark-list-selected:              #8DB8FF;
+@color-dark-list-selected-background:   #1F324F;   // hydro 18% on surface
+@color-dark-list-badge:                 #FFFFFF;
+@color-dark-list-badge-background:      #2C66DA;
+@color-dark-list-deleted:               #6B7A8F;
+@color-dark-list-droptarget-background: #143A55;
+@color-dark-list-border:                #16243A;
+@color-dark-input:                      #E8EEF7;
+@color-dark-input-border:               #34465F;
+@color-dark-input-background:           #0A1422;
+@color-dark-input-focus:                #E8EEF7;
+@color-dark-input-border-focus:         #6FA6FF;
+@color-dark-input-background-focus:     #0F1D31;
+@color-dark-input-addon-background:     #16243A;
+@color-dark-input-addon-background-focus: #1F324F;
+@color-dark-checkbox:                   #34465F;
+@color-dark-checkbox-checked:           #2C66DA;
+@color-dark-btn:                        #E8EEF7;
+@color-dark-btn-primary-background:     #2C66DA;
+@color-dark-btn-secondary-background:   #2A3A52;
+@color-dark-btn-danger-background:      #D9362F;
+@color-dark-dialog-overlay-background:  fade(#000814, 60%);
+@color-dark-popover-background:         #0E1A2C;
+@color-dark-popover-border:             #2A3A52;
+@color-dark-message-loading:            #16243A;
+@color-dark-scrollbar-thumb:            #2A3A52;
+@color-dark-scrollbar-track:            transparent;
+@color-dark-blockquote-0:               #E2C27F;
+@color-dark-blockquote-1:               #7FD1A6;
+@color-dark-blockquote-2:               #FF9A8F;
+
+// ---- Type: system font stack instead of the bundled Roboto ------------------------------
+.font-family() {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB",
+        "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei",
+        "Noto Sans CJK SC", "Noto Sans SC", Roboto, "Helvetica Neue", Arial, sans-serif;
+}

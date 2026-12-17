@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Placeholder mark for logo.png: a droplet cut by one wave. -->
+  <defs>
+    <linearGradient id="d" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9AD8F6"/>
+      <stop offset=".55" stop-color="#2F6FE0"/>
+      <stop offset="1" stop-color="#0E2F66"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F3E2B8"/>
+      <stop offset="1" stop-color="#C9A45E"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 5c9.8 11.6 18.5 21.7 18.5 31.6A18.5 18.5 0 0 1 13.5 36.6C13.5 26.7 22.2 16.6 32 5Z" fill="url(#d)"/>
+  <path d="M19 38.5c4.3 3.2 8.6 3.2 13 0s8.7-3.2 13 0" fill="none" stroke="url(#gold)" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M24.5 22.5c2-3 4.3-6 6.2-8.3" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title></title>
+<!-- Furina Mail: empty reading pane (Roundcube "blankpage"). Self-contained on purpose. -->
+<style>
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  display: grid; place-items: center;
+  background: #FFFFFF; color: #5B6B80;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", "Microsoft YaHei UI", "Noto Sans CJK SC", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html.dark-mode body { background: #0D1828; color: #909FB4; }
+.empty { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 24px;
+  animation: in 420ms cubic-bezier(.16, 1, .3, 1) both; }
+.mark {
+  width: 64px; height: 64px; margin-bottom: 10px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, rgba(121, 198, 238, .22), rgba(29, 90, 209, .08) 70%);
+  box-shadow: inset 0 0 0 .5px rgba(29, 90, 209, .16);
+}
+html.dark-mode .mark {
+  background: radial-gradient(circle at 35% 30%, rgba(121, 198, 238, .16), rgba(111, 166, 255, .06) 70%);
+  box-shadow: inset 0 0 0 .5px rgba(141, 184, 255, .18);
+}
+.mark i {
+  width: 28px; height: 28px; background: #1D5AD1; opacity: .8;
+  -webkit-mask: url("icons/mail.svg") center / contain no-repeat;
+          mask: url("icons/mail.svg") center / contain no-repeat;
+}
+html.dark-mode .mark i { background: #6FA6FF; }
+.title { font-size: 15px; font-weight: 600; color: #45556B; }
+html.dark-mode .title { color: #A6B3C5; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .empty { animation: none; } }
+@media (max-height: 220px) { .empty { display: none; } }
+</style>
+<script>
+  try {
+    if (document.cookie.indexOf('colorMode=dark') > -1
+      || (document.cookie.indexOf('colorMode=light') === -1 && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
+      document.documentElement.className += ' dark-mode';
+    }
+  } catch (e) { }
+</script>
+</head>
+<body>
+<div class="empty" aria-hidden="true">
+  <div class="mark"><i></i></div>
+  <div class="title" id="t">No message selected</div>
+  <div id="h">Choose a message to read it here.</div>
+</div>
+<script>
+  /* Text follows the task and language of the Roundcube window around this frame */
+  (function () {
+    var text = {
+      en:    { mail: ['No message selected', 'Choose a message to read it here.'],
+               addressbook: ['No contact selected', 'Choose a contact to see the details.'],
+               settings: ['Nothing selected', 'Choose a section on the left.'] },
+      zh_CN: { mail: ['未选择邮件', '选择一封邮件即可在此阅读。'],
+               addressbook: ['未选择联系人', '选择一位联系人即可查看详情。'],
+               settings: ['未选择项目', '在左侧选择一个分类。'] },
+      zh_TW: { mail: ['未選擇郵件', '選擇一封郵件即可在此閱讀。'],
+               addressbook: ['未選擇聯絡人', '選擇一位聯絡人即可查看詳情。'],
+               settings: ['未選擇項目', '在左側選擇一個分類。'] }
+    };
+    var lang = '', task = 'mail', icon = { mail: 'mail', addressbook: 'contacts', settings: 'settings' };
+    try {
+      var env = parent.rcmail && parent.rcmail.env || {};
+      lang = env.locale || parent.document.documentElement.lang || '';
+      task = env.task || task;
+    } catch (e) { }
+    lang = String(lang).replace('-', '_');
+    var pack = text[lang] || (/^zh(_|$)/i.test(lang) ? text[/TW|HK|Hant/i.test(lang) ? 'zh_TW' : 'zh_CN'] : text.en);
+    var t = pack[task] || pack.mail;
+    document.getElementById('t').textContent = t[0];
+    document.getElementById('h').textContent = t[1];
+    var i = document.querySelector('.mark i');
+    if (icon[task]) { i.style.webkitMaskImage = i.style.maskImage = 'url("icons/' + icon[task] + '.svg")'; }
+  })();
+</script>
+</body>
+</html>
