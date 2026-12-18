@@ -9,5 +9,6 @@ $labels['furina_darkmode'] = '深色模式';
 $labels['furina_lightmode'] = '浅色模式';
 $labels['furina_view_label'] = '邮件显示方式';
 $labels['furina_view_smart'] = '智能适配';
+$labels['furina_view_dark'] = '深色适配';
 $labels['furina_view_original'] = '原始样式';
-$labels['furina_view_designed'] = '设计型邮件 · 保留原版式';
+$labels['furina_view_designed'] = '设计型邮件 · 保留品牌色与版式';

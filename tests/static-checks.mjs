@@ -56,9 +56,10 @@ const reading = read('styles/reading.css').replace(/\/\*[\s\S]*?\*\//g, '');
 const furina = read('styles/furina.css').replace(/\/\*[\s\S]*?\*\//g, '');
 check('reading.css has no filter / invert / brightness / mix-blend-mode', !/(^|[^-])filter\s*:|invert\(|brightness\(|mix-blend-mode/.test(reading));
 check('furina.css applies no filter to the message body', !/(message-htmlpart|message-part|messagebody)[^{]*\{[^}]*filter\s*:/.test(furina));
+const topSplit = (sel) => { const out = []; let d = 0, cur = ''; for (const ch of sel) { if ('(['.includes(ch)) d++; if (')]'.includes(ch)) d--; if (ch === ',' && !d) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
 check('reading.css is scoped to #messagebody / .fm-mailview (compose stays untouched)',
   reading.split('}').map((r) => r.split('{')[0].trim()).filter((sel) => sel && !/^@/.test(sel))
-    .every((sel) => sel.replace(/\([^()]*\)/g, '()').split(',').every((p) => /#messagebody|\.fm-mailview/.test(p))));
+    .every((sel) => topSplit(sel).every((p) => /#messagebody|\.fm-mailview/.test(p))));
 
 // 4. Every icon the CSS references exists
 const allCss = cssFiles.map(read).join('\n') + read('watermark.html');

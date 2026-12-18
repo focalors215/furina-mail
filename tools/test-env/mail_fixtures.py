@@ -158,3 +158,59 @@ READING = [
     build(("Furina Plus", "plus@example.com"), "[subscription] 续订提醒（样式表 + 渐变）", "你的订阅将于 2027-01-05 续订。", SUBSCRIPTION, 8),
     build(("林知夏", "zhixia.lin@example.com"), "[forward] Fwd: 彩排时间调整", "转给你看看。", FORWARD, 9),
 ]
+
+
+# --- Legacy webmail / desktop-client replies (v1.2.1 regression set) -------------------
+OUTLOOK = """<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta name="Generator" content="Microsoft Word 15 (filtered medium)">
+<style><!--
+@font-face{font-family:"Cambria Math";panose-1:2 4 5 3 5 4 6 3 2 4;}
+@font-face{font-family:Calibri;panose-1:2 15 5 2 2 2 4 3 2 4;}
+p.MsoNormal, li.MsoNormal, div.MsoNormal{margin:0cm;font-size:11.0pt;font-family:"Calibri",sans-serif;color:#000000;}
+a:link, span.MsoHyperlink{color:#0563C1;text-decoration:underline;}
+span.EmailStyle17{font-family:"Calibri",sans-serif;color:windowtext;}
+body{background-color:#ffffff;}
+div.WordSection1{page:WordSection1;}
+--></style></head>
+<body lang="ZH-CN" link="#0563C1" vlink="#954F72" style="word-wrap:break-word"><div class="WordSection1">
+<p class="MsoNormal">Furina，</p><p class="MsoNormal">&nbsp;</p>
+<p class="MsoNormal">周三的方案我确认了，请参考 <a href="https://docs.example.com/plan">这份文档</a>。</p><p class="MsoNormal">&nbsp;</p>
+<div><div style="border:none;border-top:solid #E1E1E1 1.0pt;padding:3.0pt 0cm 0cm 0cm">
+<p class="MsoNormal"><b>发件人:</b> Furina &lt;furina@example.com&gt;<br><b>发送时间:</b> 2026年12月17日 20:14<br><b>主题:</b> 方案确认</p></div></div>
+<p class="MsoNormal">&nbsp;</p><p class="MsoNormal">请确认周三的方案。</p></div></body></html>"""
+
+_IMG = "<img src=\"cid:p%d\" width=\"%d\" height=\"%d\" alt=\"照片 %d\" style=\"margin:4px\">"
+
+FOXMAIL = """<div><div style="font-size:14px;font-family:Verdana,Arial,Helvetica,sans-serif;color:#000000;background-color:#FFFFFF">
+<div>收到，照片附在下面。</div>
+<div>%s%s%s</div>
+<table width="100%%" cellpadding="0" cellspacing="0" bgcolor="#F4F4F4" style="margin-top:16px"><tr><td style="padding:8px">
+<table width="100%%" cellpadding="8" cellspacing="0" bgcolor="#FFFFFF" style="border:1px solid #DDDDDD"><tr><td>
+<div style="color:#888888;font-size:12px">------------------&nbsp;Original&nbsp;------------------</div>
+<div style="font-size:12px;background:#efefef;padding:8px"><div><b>From:</b>&nbsp;"林知夏"&lt;zhixia.lin@example.com&gt;;</div><div><b>Subject:</b>&nbsp;周六写生</div></div>
+<div style="color:#333333">周六潮水三点退到最低。</div></td></tr></table></td></tr></table>
+<hr style="border:none;border-top:1px solid #CCCCCC"><div style="color:#999999;font-size:12px">Foxmail 7.2</div></div></div>""" % (
+    _IMG % (1, 200, 100, 1), _IMG % (2, 200, 100, 2), _IMG % (3, 200, 100, 3))
+
+VIVO = """<div style="background-color:#ffffff !important;color:#333333 !important;font-family:Arial,sans-serif;font-size:16px;padding:6px">
+<div>好的，周六见。</div><div><br></div>
+<div style="background:#f7f7f7;padding:10px;border-radius:6px;color:#666666"><span style="color:#999999">发自 vivo 手机</span></div>
+<div style="margin-top:12px;border-left:3px solid #cccccc;padding-left:10px;color:#777777">林知夏 写道：周六去写生吗？</div></div>"""
+
+QQ = """<style type="text/css">
+.qqbody{background-color:#ffffff;color:#222222;font-size:14px;line-height:1.7}
+.qqquote{background:#f8f8f8;border-left:3px solid #cccccc;padding:8px 12px;color:#555555}
+.qqfoot{color:#999999;font-size:12px}
+</style>
+<div class="qqbody"><div>谢谢，收到了。</div><div><br></div>
+<div style="font-size:12px;font-family:Arial;background:#EFEFEF;padding:8px"><b>------------------ 原始邮件 ------------------</b><br><b>发件人：</b> "Furina"&lt;furina@example.com&gt;<br><b>主题：</b> 终场彩排</div>
+<blockquote class="qqquote">终场彩排改至周五 19:30。<blockquote class="qqquote">收到。</blockquote></blockquote>
+<div class="qqfoot">来自 QQ 邮箱</div></div>"""
+
+READING += [
+    build(("Outlook 用户", "outlook@example.com"), "[outlook] 答复: 方案确认（Word 样式表）", "周三的方案我确认了。", OUTLOOK, 10),
+    build(("Foxmail 用户", "foxmail@example.com"), "[foxmail] Re: 周六写生（嵌套表格 + 多张照片）", "收到，照片附上。", FOXMAIL, 11,
+          related=[("p1", png(200, 100, lambda x, y: (200, 90, 60))), ("p2", png(200, 100, lambda x, y: (60, 150, 200))), ("p3", png(200, 100, lambda x, y: (230, 220, 90)))]),
+    build(("vivo 用户", "vivo@example.com"), "[vivo] Re: 周六写生（内联 !important）", "好的，周六见。", VIVO, 12),
+    build(("QQ 用户", "qq@example.com"), "[qq] 回复：终场彩排（样式表 + 内联）", "谢谢，收到了。", QQ, 13),
+]

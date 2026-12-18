@@ -83,6 +83,10 @@
   --quote-1:       #6F8FB3;  /* sea blue, low saturation (3.4:1 on surface, non-text) */
   --quote-2:       #B8975A;  /* champagne gold            (3.0:1) */
   --quote-3:       #8CA6C4;  /* paler sea blue            */
+  --wash-blue:     rgba(29, 90, 209, .07);   /* pale chromatic mail backgrounds, tinted */
+  --wash-red:      rgba(196, 43, 38, .07);
+  --wash-green:    rgba(30, 138, 76, .08);
+  --wash-gold:     rgba(168, 120, 26, .09);
 
   /* ---- Shadows ---------------------------------------------------------- */
   --shadow-hairline: 0 0 0 .5px var(--glass-rim);
@@ -221,6 +225,10 @@ html.dark-mode {
   --quote-1:       #6F8FB0;  /* 4.9:1 on the dark surface */
   --quote-2:       #C9AE76;
   --quote-3:       #5C7898;
+  --wash-blue:     rgba(111, 166, 255, .10);
+  --wash-red:      rgba(255, 122, 114, .10);
+  --wash-green:    rgba(76, 195, 138, .10);
+  --wash-gold:     rgba(214, 186, 130, .10);
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-2: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -6px rgba(0, 0, 0, .5);

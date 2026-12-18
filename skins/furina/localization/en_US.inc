@@ -10,5 +10,6 @@ $labels['furina_darkmode'] = 'Dark mode';
 $labels['furina_lightmode'] = 'Light mode';
 $labels['furina_view_label'] = 'Message display';
 $labels['furina_view_smart'] = 'Adaptive';
+$labels['furina_view_dark'] = 'Dark adapt';
 $labels['furina_view_original'] = 'Original';
-$labels['furina_view_designed'] = 'Designed mail · original layout kept';
+$labels['furina_view_designed'] = 'Designed mail · brand colours and layout kept';

@@ -1,21 +1,68 @@
 /* ==========================================================================
    Furina Mail — reading view (message body)
-   Scope: everything starts at #messagebody / .fm-mailview, which exist only in the
+   Scope: every rule starts at #messagebody / .fm-mailview, which exist only in the
    message preview / show pages. The compose editor (TinyMCE iframe, embed.css) and
    #composebody are never matched.
 
-   #messagebody[data-fm-kind]  plain | simple | complex      (reading.js)
-   #messagebody[data-fm-view]  smart | original
-     plain   → tokens only, no toggle
-     simple  → smart: blends into the panel; original: Roundcube's white sheet
-     complex → smart: the mail's own design on a rounded sheet; original: Elastic's raw sheet
-   No filter, no invert, no brightness: designed mail keeps every colour it declares.
-   Light ⇄ dark is variables only, so the body follows the theme in the same frame.
+   Hooks written by reading.js on #messagebody
+     data-fm-kind   plain | text | designed
+     data-fm-view   smart | dark | original
+     data-fm-adapt  always | dark   colours follow the theme: always (ordinary mail) / in dark only
+     data-fm-tidy   1               typography and quote rails (ordinary HTML mail, smart view)
+   and on mail elements measured from their computed styles
+     data-fm-bg  paper | tint | wash-*   light background drawn as paper on a dark surface
+     data-fm-fg  ink | mute | abyss | hue-*   text whose real contrast was below 4.5:1
+     data-fm-bd  soft                    pale rule
+
+   No filter, no invert, no brightness. Brand colours, layout, tables, images and
+   buttons keep what the mail declares; only light surfaces and unreadable text are
+   remapped to tokens. Light ⇄ dark is variables and one class, in the same frame.
+   `A` below = adaptation active; :not(#fm) lifts specificity above the mail's own
+   sheets (which Roundcube scopes under #message-htmlpartN div.rcmBody).
    ========================================================================== */
 
-/* ---- Shared: quote rail, links, signature, rules ------------------------- */
+/* ---- Sheet: original view (and the dark view in the light theme) ---------- */
+#messagebody[data-fm-view="original"] div.message-htmlpart,
+html:not(.dark-mode) #messagebody[data-fm-view="dark"] div.message-htmlpart {
+  background: #fff; color: #000; padding: 0; margin: 4px 0 8px;
+}
+/* designed mail in the light theme, or too large to measure: its own design on a calm sheet */
+html:not(.dark-mode) #messagebody[data-fm-kind="designed"][data-fm-view="smart"] div.message-htmlpart,
+#messagebody[data-fm-kind="designed"]:not([data-fm-adapt]):not([data-fm-view="original"]) div.message-htmlpart {
+  background: var(--surface-paper); color: #000; border-radius: var(--radius-md); overflow: hidden;
+  box-shadow: 0 0 0 .5px var(--separator-strong); padding: 0; margin: 4px 0 8px;
+}
+
+/* ---- Adaptation (A): surfaces, text, rules ------------------------------- */
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) div.message-htmlpart {
+  background: transparent !important; color: var(--label); padding: 0 !important; margin: 0 !important;
+  border: 0 !important; border-radius: 0; box-shadow: none; overflow: visible;
+}
+/* designed mail keeps its layout on a quiet recessed sheet */
+html.dark-mode #messagebody[data-fm-kind="designed"][data-fm-adapt]:not(#fm) div.message-htmlpart {
+  background: var(--fill-field) !important; border-radius: var(--radius-md); overflow: hidden;
+  box-shadow: 0 0 0 .5px var(--separator-strong); margin: 4px 0 8px !important;
+}
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="paper"] { background-color: transparent !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="tint"] { background-color: var(--fill-field) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="wash-blue"] { background-color: var(--wash-blue) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="wash-red"] { background-color: var(--wash-red) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="wash-green"] { background-color: var(--wash-green) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="wash-gold"] { background-color: var(--wash-gold) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bg="wash-other"] { background-color: var(--fill-field) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="ink"] { color: var(--label) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="mute"] { color: var(--label-2) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="abyss"] { color: var(--fm-abyss) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="hue-blue"] { color: var(--accent-text) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="hue-red"] { color: var(--danger) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="hue-green"] { color: var(--success) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="hue-gold"] { color: var(--flag) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-fg="hue-other"] { color: var(--label-2) !important; }
+:is(#messagebody[data-fm-adapt="always"], html.dark-mode #messagebody[data-fm-adapt]):not(#fm) [data-fm-bd="soft"] { border-color: var(--separator-strong) !important; }
+
+/* ---- Quote rails, links, signatures: plain text and tidied HTML ---------- */
 #messagebody[data-fm-kind="plain"] blockquote,
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] blockquote {
+#messagebody[data-fm-tidy="1"]:not(#fm) blockquote {
   --q: var(--quote-1);
   position: relative;
   margin: 6px 0 !important; padding: 2px 0 2px 16px !important;
@@ -25,20 +72,20 @@
   overflow: visible; white-space: normal; text-overflow: clip;
 }
 #messagebody[data-fm-kind="plain"] blockquote blockquote,
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] blockquote blockquote { --q: var(--quote-2); }
+#messagebody[data-fm-tidy="1"]:not(#fm) blockquote blockquote { --q: var(--quote-2); }
 #messagebody[data-fm-kind="plain"] blockquote blockquote blockquote,
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] blockquote blockquote blockquote { --q: var(--quote-3); }
+#messagebody[data-fm-tidy="1"]:not(#fm) blockquote blockquote blockquote { --q: var(--quote-3); }
 #messagebody[data-fm-kind="plain"] blockquote blockquote blockquote blockquote,
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] blockquote blockquote blockquote blockquote { --q: var(--quote-2); }
+#messagebody[data-fm-tidy="1"]:not(#fm) blockquote blockquote blockquote blockquote { --q: var(--quote-2); }
 #messagebody[data-fm-kind="plain"] blockquote { white-space: pre-wrap; }
 
 #messagebody[data-fm-kind="plain"] a,
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] a[href] {
+#messagebody[data-fm-tidy="1"]:not(#fm) a[href] {
   color: var(--accent-text) !important;
   text-decoration: underline; text-decoration-thickness: .5px; text-underline-offset: .18em;
 }
 #messagebody[data-fm-kind="plain"] span.sig,
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] :is([class*="signature"], .sig) {
+#messagebody[data-fm-tidy="1"]:not(#fm) :is([class*="signature"], .sig) {
   color: var(--label-3) !important; font-size: var(--text-footnote);
 }
 
@@ -54,66 +101,31 @@
   color: var(--label-3); background: var(--fill-field); border: 0; border-radius: var(--radius-pill);
 }
 
-/* ---- Simple HTML, smart view: blends into the panel ---------------------- */
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] div.message-htmlpart {
-  background: transparent !important; color: var(--label); padding: 0 !important; margin: 0 !important;
-  border: 0 !important; border-radius: 0; box-shadow: none; overflow: visible;
+/* ---- Ordinary HTML, smart view: typography ------------------------------- */
+#messagebody[data-fm-tidy="1"] div.message-htmlpart {
   font-family: var(--font-ui); font-size: var(--read-size); line-height: var(--read-leading);
 }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] div.rcmBody {
-  max-width: var(--read-measure); margin: 0 !important; overflow-wrap: anywhere;
-  background: transparent !important; color: var(--label);
+#messagebody[data-fm-tidy="1"]:not(#fm) div.rcmBody {
+  max-width: var(--read-measure); margin: 0 !important; overflow-wrap: anywhere; color: var(--label);
 }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody :is(div, p, span, li, td, th, font, a, b, strong, i, em, u, blockquote) {
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody :is(div, p, span, li, td, th, font, a, b, strong, i, em, u, blockquote) {
   font-family: inherit !important; font-size: inherit !important; line-height: inherit !important;
 }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody p { margin: 0 0 var(--read-para); }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody :is(pre, code, tt, kbd, samp) {
-  font-family: var(--font-mono) !important; font-size: .92em !important;
-}
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody pre {
-  background: var(--fill-field); border-radius: var(--radius-sm); padding: 10px 14px; overflow: auto;
-}
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody hr {
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody p { margin: 0 0 var(--read-para); }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody p[class*="MsoNormal"] { margin: 0; }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody :is(pre, code, tt, kbd, samp) { font-family: var(--font-mono) !important; font-size: .92em !important; }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody pre { background: var(--fill-field); border-radius: var(--radius-sm); padding: 10px 14px; overflow: auto; }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody img { max-width: 100%; height: auto; border-radius: var(--radius-sm); }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody hr {
   border: 0 !important; border-top: .5px solid var(--separator-strong) !important; background: transparent !important; margin: 20px 0;
 }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody table { border-collapse: collapse; max-width: 100%; }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody :is(table, tr, th, td) { border-color: var(--separator-strong) !important; }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody :is(th, td) { padding: 8px 12px; }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] .rcmBody th { color: var(--label-2); font-weight: 600; }
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] [class*="gmail_attr"], 
-#messagebody[data-fm-kind="simple"][data-fm-view="smart"] [class*="moz-cite-prefix"] { color: var(--label-3) !important; font-size: var(--text-footnote); }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody table { border-collapse: collapse; max-width: 100%; }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody :is(table, tr, th, td) { border-color: var(--separator-strong) !important; }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody :is(th, td) { padding: 8px 12px; }
+#messagebody[data-fm-tidy="1"]:not(#fm) .rcmBody th { color: var(--label-2); font-weight: 600; }
+#messagebody[data-fm-tidy="1"]:not(#fm) :is([class*="gmail_attr"], [class*="moz-cite-prefix"]) { color: var(--label-3) !important; font-size: var(--text-footnote); }
 
-/* Hooks set by reading.js on elements with inline colours */
-#messagebody[data-fm-view="smart"] [data-fm-bg="paper"] { background: transparent !important; }
-#messagebody[data-fm-view="smart"] [data-fm-bg="tint"]  { background-color: var(--fill-field) !important; }
-#messagebody[data-fm-view="smart"] [data-fm-fg="ink"]   { color: var(--label) !important; }
-#messagebody[data-fm-view="smart"] [data-fm-fg="mute"]  { color: var(--label-2) !important; }
-html.dark-mode #messagebody[data-fm-view="smart"] [data-fm-lift~="dark"][data-fm-hue="blue"],
-html:not(.dark-mode) #messagebody[data-fm-view="smart"] [data-fm-lift~="light"][data-fm-hue="blue"]  { color: var(--accent-text) !important; }
-html.dark-mode #messagebody[data-fm-view="smart"] [data-fm-lift~="dark"][data-fm-hue="red"],
-html:not(.dark-mode) #messagebody[data-fm-view="smart"] [data-fm-lift~="light"][data-fm-hue="red"]   { color: var(--danger) !important; }
-html.dark-mode #messagebody[data-fm-view="smart"] [data-fm-lift~="dark"][data-fm-hue="green"],
-html:not(.dark-mode) #messagebody[data-fm-view="smart"] [data-fm-lift~="light"][data-fm-hue="green"] { color: var(--success) !important; }
-html.dark-mode #messagebody[data-fm-view="smart"] [data-fm-lift~="dark"][data-fm-hue="gold"],
-html:not(.dark-mode) #messagebody[data-fm-view="smart"] [data-fm-lift~="light"][data-fm-hue="gold"]  { color: var(--flag) !important; }
-html.dark-mode #messagebody[data-fm-view="smart"] [data-fm-lift~="dark"][data-fm-hue="other"],
-html:not(.dark-mode) #messagebody[data-fm-view="smart"] [data-fm-lift~="light"][data-fm-hue="other"] { color: var(--label-2) !important; }
-
-/* ---- Designed HTML, smart view: original design on a calm rounded sheet --- */
-#messagebody[data-fm-kind="complex"][data-fm-view="smart"] div.message-htmlpart {
-  background: var(--surface-paper); border-radius: var(--radius-md); overflow: hidden;
-  box-shadow: 0 0 0 .5px var(--separator-strong); padding: 0; margin: 4px 0 8px;
-}
-#messagebody[data-fm-kind="complex"][data-fm-view="smart"] div.rcmBody { margin: 0 auto !important; }
-
-/* ---- Original view: Roundcube's own sheet, no skin styling on the mail ---- */
-#messagebody[data-fm-view="original"] div.message-htmlpart {
-  background: #fff; color: #000; padding: 0; margin: 4px 0 8px;
-}
-
-/* ---- Switch between adaptive and original ------------------------------- */
+/* ---- Switch: adaptive · dark · original --------------------------------- */
 .fm-mailview {
   display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin: 0 0 14px;
   font-size: var(--text-small);
@@ -124,6 +136,7 @@ html:not(.dark-mode) #messagebody[data-fm-view="smart"] [data-fm-lift~="light"][
   padding: 4px 12px; border-radius: var(--radius-pill);
   background: transparent; color: var(--label-2); font: inherit; line-height: 1.4;
 }
+html:not(.dark-mode) .fm-mailview button[data-view="dark"] { display: none; }
 .fm-mailview button:hover { background: var(--fill-hover); }
 .fm-mailview button[aria-pressed="true"] { background: var(--selection); color: var(--accent-text); font-weight: 600; }
 .fm-mailview button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
