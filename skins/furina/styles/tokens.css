@@ -58,7 +58,8 @@
   --glass-saturate:    1.7;
   --glass-brightness:  1.04;
   --glass-fill:        rgba(248, 251, 255, .62);   /* regular variant      */
-  --glass-fill-thick:  rgba(250, 252, 255, .80);   /* menus, dialogs, login */
+  --glass-fill-thick:  rgba(250, 252, 255, .80);   /* menus, toasts, login  */
+  --glass-fill-modal:  rgba(250, 252, 255, .92);   /* dialogs: readable even without blur */
   --glass-fill-clear:  rgba(255, 255, 255, .22);   /* over media only       */
   --glass-tint:        rgba(121, 198, 238, .06);   /* hydro tint in the bulk */
   --glass-edge:        rgba(255, 255, 255, .78);   /* top specular hairline */
@@ -67,6 +68,12 @@
   --glass-sheen:       rgba(255, 255, 255, .55);   /* pointer highlight     */
   --glass-caustic:     rgba(214, 186, 130, .22);   /* champagne caustic     */
   --glass-fallback:    rgba(246, 249, 253, .97);   /* no backdrop-filter    */
+  /* Light on floating glass (1.1): pooled top light, rim, inner thickness */
+  --glass-glow:        rgba(255, 255, 255, .55);   /* light pooling at the top edge   */
+  --glass-rim-hi:      rgba(255, 255, 255, .95);   /* rim where light enters (top-left) */
+  --glass-rim-lo:      rgba(214, 186, 130, .38);   /* champagne caustic (bottom-right) */
+  --glass-shade:       rgba(16, 44, 96, .10);      /* inner shade at the bottom edge   */
+  --well-shadow:       rgba(10, 26, 51, .10);      /* recessed search field            */
 
   /* ---- Shadows ---------------------------------------------------------- */
   --shadow-hairline: 0 0 0 .5px var(--glass-rim);
@@ -187,6 +194,7 @@ html.dark-mode {
 
   --glass-fill:        rgba(22, 36, 62, .58);
   --glass-fill-thick:  rgba(14, 24, 42, .84);
+  --glass-fill-modal:  rgba(14, 24, 42, .93);
   --glass-fill-clear:  rgba(10, 20, 36, .26);
   --glass-tint:        rgba(121, 198, 238, .05);
   --glass-edge:        rgba(255, 255, 255, .22);
@@ -195,6 +203,11 @@ html.dark-mode {
   --glass-sheen:       rgba(170, 215, 255, .16);
   --glass-caustic:     rgba(214, 186, 130, .14);
   --glass-fallback:    rgba(14, 24, 42, .97);
+  --glass-glow:        rgba(160, 205, 255, .10);
+  --glass-rim-hi:      rgba(255, 255, 255, .30);
+  --glass-rim-lo:      rgba(214, 186, 130, .20);
+  --glass-shade:       rgba(0, 0, 0, .30);
+  --well-shadow:       rgba(0, 0, 0, .35);
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-2: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -6px rgba(0, 0, 0, .5);
@@ -212,7 +225,7 @@ html.dark-mode {
   :root {
     --label-2: #2F3E52; --label-3: #3F4E63;
     --separator: rgba(10, 26, 51, .22);
-    --glass-fill: var(--glass-fallback); --glass-fill-thick: var(--glass-fallback);
+    --glass-fill: var(--glass-fallback); --glass-fill-thick: var(--glass-fallback); --glass-fill-modal: var(--glass-fallback);
     --glass-rim: rgba(10, 26, 51, .45);
   }
   html.dark-mode {

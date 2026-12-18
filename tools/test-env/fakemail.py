@@ -270,6 +270,37 @@ SEED = {
     "账单": [],
 }
 
+def bulk(n, seed=1217):
+    """Performance folder: n varied messages, reproducible (fixed seed)."""
+    rng = random.Random(seed)
+    people = [("林知夏", "zhixia"), ("沈予安", "yuan"), ("周以宁", "yining"), ("Aria Chen", "aria"),
+              ("陈默", "mo"), ("那维莱特", "neuvillette"), ("Sigewinne", "sigewinne"), ("演出部", "stage")]
+    topics = ["彩排安排", "灯光调试", "服装确认", "Weekly sync", "票务结算", "水幕系统检修",
+              "合同修订", "Travel itinerary", "新剧本初稿", "会议纪要", "Invoice", "排练室预约"]
+    out = []
+    for i in range(n):
+        name, local = rng.choice(people)
+        subject = f"{rng.choice(topics)} #{n - i}" + ("（续）" if rng.random() < .15 else "")
+        flags = []
+        r = rng.random()
+        if r > .2:
+            flags.append(r"\Seen")
+        if rng.random() < .06:
+            flags.append(r"\Flagged")
+        if rng.random() < .1:
+            flags.append(r"\Answered")
+        attach = [("附件.pdf", "application/pdf", 512)] if rng.random() < .12 else ()
+        html = "<p>正文 <b>%d</b></p>" % i if rng.random() < .3 else None
+        out.append(mk((name, f"{local}@example.com"), subject,
+                      f"第 {i} 封测试邮件。\n\n" + "水声潺潺，帷幕将启。" * rng.randint(1, 6),
+                      i * 0.75 + 1, html=html, attach=attach, flags=flags))
+    return out
+
+
+BULK = int(__import__("os").environ.get("FAKEMAIL_BULK", "0") or 0)
+if BULK > 0:
+    SEED["Bulk"] = bulk(BULK)  # ASCII name: Twisted cannot parse STATUS on some UTF-7 names
+
 ACCOUNT = Account("furina")
 for name, msgs in SEED.items():
     ACCOUNT.create(name)

@@ -6,3 +6,5 @@ $labels['furina_tagline'] = 'Today\'s letters are waiting in the wings.';
 $labels['furina_signing_in'] = 'Signing in…';
 $labels['furina_show_password'] = 'Show password';
 $labels['furina_hide_password'] = 'Hide password';
+$labels['furina_darkmode'] = 'Dark mode';
+$labels['furina_lightmode'] = 'Light mode';

@@ -75,11 +75,13 @@ html.dark-mode {
 @media not all and (prefers-contrast: more) {
   html:not(.dark-mode) {
     --glass-fill: rgba(248, 251, 255, .62);        /* 玻璃填充，透明度 .45–.85 */
-    --glass-fill-thick: rgba(250, 252, 255, .80);  /* 菜单、对话框、登录面板   */
+    --glass-fill-thick: rgba(250, 252, 255, .80);  /* 菜单、提示条、登录面板   */
+    --glass-fill-modal: rgba(250, 252, 255, .92);  /* 对话框（建议 ≥ .88）    */
   }
   html.dark-mode {
     --glass-fill: rgba(22, 36, 62, .58);
     --glass-fill-thick: rgba(14, 24, 42, .84);
+    --glass-fill-modal: rgba(14, 24, 42, .93);
   }
 }
 

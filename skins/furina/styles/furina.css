@@ -45,19 +45,60 @@ html.iframe, html.iframe body { background: var(--surface); }
 ::selection { background: var(--selection-strong); }
 
 /* ------------------------------------------------------- Shared material -- */
-/* The functional layer: rail, toolbars, menus, dialogs, toasts */
-#layout-menu,
-#mailtoolbar, #layout-content > .header > .toolbar:not(.popupmenu),
-.popover, .ui-dialog, #messagestack > div,
-.floating-action-buttons a.button {
+/* Floating glass (1.1): one recipe for the five floating surfaces — task rail,
+   reading toolbar, menus, dialogs, toasts. Light pools at the top edge, a
+   gradient rim catches it top-left and leaves a faint champagne caustic
+   bottom-right, a soft inner shade gives the slab thickness. Bars over the
+   list stay plain (blur + fill); content surfaces are never glass. */
+html:not(.iframe) body:not(.task-login) #layout-menu:not(.popover),
+#layout-content > .header > .toolbar:not(.popupmenu),
+.popover, .ui-dialog, #messagestack > div {
+  --_fill: var(--glass-fill-thick);
+  --_lift: var(--shadow-3);
+  isolation: isolate;
+  background:
+    radial-gradient(130% 70% at 30% -12%, var(--glass-glow), transparent 62%),
+    linear-gradient(var(--glass-tint), var(--glass-tint)),
+    var(--_fill) !important;
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
           backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-edge),
+    inset 0 -1px 0 0 var(--glass-edge-low),
+    inset 0 -14px 24px -18px var(--glass-shade),
+    0 0 0 .5px var(--glass-rim),
+    var(--_lift) !important;
+}
+html:not(.iframe) body:not(.task-login) #layout-menu:not(.popover) { --_fill: var(--glass-fill); }
+#layout-content > .header > .toolbar:not(.popupmenu) { --_fill: var(--glass-fill); --_lift: var(--shadow-2); position: relative; }
+#messagestack > div { position: relative; }
+.ui-dialog { --_fill: var(--glass-fill-modal); }
+
+/* Rim: a 1px gradient ring, stops in px so tall and short surfaces light alike */
+html:not(.iframe) body:not(.task-login) #layout-menu:not(.popover)::before,
+#layout-content > .header > .toolbar:not(.popupmenu)::before,
+.popover::before, .ui-dialog::before, #messagestack > div::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(158deg,
+    var(--glass-rim-hi) 0,
+    transparent min(45%, 130px),
+    transparent max(55%, calc(100% - 130px)),
+    var(--glass-rim-lo) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.floating-action-buttons a.button {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 @media (prefers-reduced-transparency: reduce) {
-  #layout-menu, #mailtoolbar, #layout-content > .header > .toolbar:not(.popupmenu), .popover, .ui-dialog, #messagestack > div,
+  html:not(.iframe) body:not(.task-login) #layout-menu:not(.popover),
+  #layout-content > .header > .toolbar:not(.popupmenu), .popover, .ui-dialog, #messagestack > div,
   #layout-list > .header, #layout-list > .searchbar, #layout-sidebar {
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-    background-color: var(--glass-fallback) !important;
+    background: var(--glass-fallback) !important;
   }
 }
 
@@ -79,15 +120,6 @@ html.iframe, html.iframe body { background: var(--surface); }
     display: flex; flex-direction: column; align-items: center;
     padding: 12px 0 10px;
     border-radius: var(--radius-xl);
-    background:
-      linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%),
-      linear-gradient(var(--glass-tint), var(--glass-tint)),
-      var(--glass-fill) !important;
-    box-shadow:
-      inset 0 1px 0 0 var(--glass-edge),
-      inset 0 -1px 0 0 var(--glass-edge-low),
-      0 0 0 .5px var(--glass-rim),
-      var(--shadow-3);
     z-index: 20;
     overflow: visible;
   }
@@ -181,9 +213,7 @@ html.iframe, html.iframe body { background: var(--surface); }
     flex: 0 0 auto; width: var(--sidebar-width); min-width: 200px; max-width: 34%;
     border: 0 !important;
     border-radius: var(--radius-lg);
-    background: var(--sidebar-material) !important;
-    -webkit-backdrop-filter: blur(24px) saturate(1.4);
-            backdrop-filter: blur(24px) saturate(1.4);
+    background: var(--sidebar-material) !important;  /* translucent, no blur: it only sits on the canvas */
     box-shadow: inset 0 0 0 .5px var(--glass-edge-low);
   }
 }
@@ -302,11 +332,51 @@ html.iframe, html.iframe body { background: var(--surface); }
 }
 #layout-list.fm-scrolled > .searchbar { box-shadow: 0 .5px 0 0 var(--separator-strong); }
 /* Content scrolls under the glass bar: 56px header, +48px when a search field is present */
-#layout-list > .scroller:not(.searchoptions) { padding-top: 56px; scroll-padding-top: 56px; }
+#layout-list > .scroller:not(.searchoptions) { --fm-bar-h: 56px; padding-top: var(--fm-bar-h); scroll-padding-top: var(--fm-bar-h); }
 .task-mail #layout-list > .scroller:not(.searchoptions),
 .task-addressbook #layout-list > .scroller:not(.searchoptions),
-#layout-list:has(> .searchbar) > .scroller:not(.searchoptions) { padding-top: 104px; scroll-padding-top: 104px; }
-#layout-list > .scroller .listing-info { position: static; margin: 0; padding: 24px 20px; text-align: center; color: var(--label-3); font-size: var(--text-footnote); }
+#layout-list:has(> .searchbar) > .scroller:not(.searchoptions) { --fm-bar-h: 104px; }
+/* Empty-list hint: centred in the visible part of the pane (below the bar) */
+#layout-list > .scroller .listing-info {
+  position: absolute; left: 50%; top: calc(50% + var(--fm-bar-h, 0px) / 2);
+  transform: translate(-50%, -50%);
+  width: 80%; margin: 0; padding: 0;
+  text-align: center; color: var(--label-3); font-size: var(--text-footnote); font-weight: 400; line-height: 1.5;
+}
+
+/* Row hover menu (Roundcube 1.7, pointer devices). Roundcube positions it from the
+   top of the table body; the bar padding above the table is added back here. */
+#layout-list > .scroller > .listing-hover-menu {
+  margin-top: var(--fm-bar-h, 0px);
+  right: 14px; height: 30px; z-index: 3;
+  display: flex; align-items: center; gap: 2px;
+  padding: 0 4px 0 10px; border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: 0 0 0 .5px var(--separator-strong), var(--shadow-2);
+}
+#layout-list > .scroller > .listing-hover-menu span.txt {
+  margin: 0 4px 0 0; font-size: var(--text-small); font-weight: 500; color: var(--label-3);
+  font-variant-numeric: tabular-nums;
+}
+#layout-list > .scroller > .listing-hover-menu a.button {
+  display: grid; place-items: center;
+  width: 26px; height: 26px; margin: 0; border-radius: 50%;
+  color: var(--label-2); font-size: 0;
+  transition: background-color var(--dur-micro) var(--ease-standard), color var(--dur-micro) var(--ease-standard);
+}
+#layout-list > .scroller > .listing-hover-menu a.button.d-none { display: none; }
+#layout-list > .scroller > .listing-hover-menu a.button:hover { background: var(--fill-hover); color: var(--label); }
+#layout-list > .scroller > .listing-hover-menu a.button.delete:hover { color: var(--danger); }
+#layout-list > .scroller > .listing-hover-menu a.button:before {
+  content: ""; width: 15px; height: 15px; margin: 0;
+  background: currentColor;
+  -webkit-mask: var(--fm-ico) center / contain no-repeat; mask: var(--fm-ico) center / contain no-repeat;
+}
+#layout-list > .scroller > .listing-hover-menu a.flag   { --fm-ico: url(../icons/flag.svg); }
+#layout-list > .scroller > .listing-hover-menu a.unflag { --fm-ico: url(../icons/flagfill.svg); color: var(--flag); }
+#layout-list > .scroller > .listing-hover-menu a.delete { --fm-ico: url(../icons/trash.svg); }
+#layout-list > .scroller > .listing-hover-menu a.undo   { --fm-ico: url(../icons/undo.svg); }
 
 /* Other lists (settings sections, contacts, folders, identities): rounded rows */
 #layout-list table.listing:not(.messagelist) { border-collapse: separate; border-spacing: 0 1px; padding: 0 8px; width: 100%; }
@@ -320,9 +390,22 @@ html.iframe, html.iframe body { background: var(--surface); }
 #layout-list table.listing:not(.messagelist) tr td:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 #layout-list table.listing:not(.messagelist) tr:hover td { background: var(--fill-hover); }
 #layout-list table.listing:not(.messagelist) tr.selected td { background: var(--selection) !important; color: var(--label) !important; font-weight: 600; }
+/* Focus follows real input (html.fm-kbd, see furina.js): Roundcube focuses rows by script */
+#layout-list table.listing:not(.messagelist) td:focus-visible,
+#layout-list table.listing:not(.messagelist) td:focus { outline: none !important; }
 #layout-list table.listing:not(.messagelist) tr.focused td { box-shadow: none; }
-#layout-list table.listing:not(.messagelist).focus tr.focused td { box-shadow: inset 0 1.5px 0 var(--focus-ring), inset 0 -1.5px 0 var(--focus-ring); }
-#layout-list table.listing:not(.messagelist) tr.focused td:first-child { box-shadow: none; }
+html.fm-kbd #layout-list table.listing:not(.messagelist).focus tr.focused td {
+  box-shadow: inset 0 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
+}
+html.fm-kbd #layout-list table.listing:not(.messagelist).focus tr.focused td:first-child {
+  box-shadow: inset 2px 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
+}
+html.fm-kbd #layout-list table.listing:not(.messagelist).focus tr.focused td:last-child {
+  box-shadow: inset -2px 2px 0 var(--focus-ring), inset 0 -2px 0 var(--focus-ring);
+}
+html.fm-kbd #layout-list table.listing:not(.messagelist).focus tr.focused td:only-child {
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
+}
 #layout-list table.listing.iconized:not(.messagelist) td:before { color: var(--label-2); }
 #layout-list table.listing:not(.messagelist) tr.selected td:before { color: var(--accent); }
 
@@ -335,7 +418,10 @@ html.iframe, html.iframe body { background: var(--surface); }
   content: ""; position: absolute; left: 12px; right: 12px; top: 2px; height: 36px;
   border-radius: var(--radius-pill);
   background: var(--fill-field);
-  box-shadow: inset 0 0 0 .5px var(--separator);
+  box-shadow:
+    inset 0 1px 2px var(--well-shadow),
+    inset 0 0 0 .5px var(--separator),
+    0 .5px 0 var(--glass-edge-low);
   transition: transform var(--dur-state) var(--ease-standard), background-color var(--dur-state) var(--ease-standard), box-shadow var(--dur-state) var(--ease-standard);
   pointer-events: none;
 }
@@ -421,9 +507,7 @@ html.iframe, html.iframe body { background: var(--surface); }
 #messagelist.fm-hl tr.selected { background: transparent !important; }
 #messagelist tr.selected::after, #messagelist tr.selected + tr::after,
 #messagelist tr:hover::after, #messagelist tr:hover + tr::after { opacity: 0; }
-#messagelist.focus tr.focused { box-shadow: inset 0 0 0 1.5px var(--focus-ring); }
-#messagelist.focus tr.focused.selected { box-shadow: none; }
-html.touch #messagelist.focus tr.focused { box-shadow: none; }
+#messagelist.focus tr.focused { box-shadow: none; }
 #messagelist tr.droptarget { background: var(--selection-strong) !important; }
 #messagelist tr.deleted { opacity: .55; }
 #messagelist tr.deleted .subject a { text-decoration: line-through; }
@@ -528,6 +612,19 @@ html.touch #messagelist td.flags .flag { visibility: visible; }
 }
 .fm-row-highlight.is-on { opacity: 1; }
 .fm-row-highlight.no-anim { transition: none; }
+/* Focus in the message list. Roundcube moves focus into a cell on every click,
+   which WebKit reports as :focus-visible, so the plain cell outline would show
+   for mouse users too. Instead: after keyboard input (html.fm-kbd) the selected
+   row's highlight gets a ring, and a focused row that is not selected gets one
+   of its own. Pointer users see the highlight only. */
+#layout-list table#messagelist.listing td:focus-visible, #layout-list table#messagelist.listing td:focus { outline: none !important; }
+html.fm-kbd #layout-list > .scroller:has(> #messagelist.focus) > .fm-row-highlight.is-on {
+  box-shadow: 0 0 0 2px var(--focus-ring), var(--shadow-1);
+}
+html.fm-kbd #messagelist.focus tr.focused:not(.selected) {
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
+}
 #messagelist { z-index: 1; }
 
 /* Paging footer */
@@ -552,15 +649,6 @@ html.touch #messagelist td.flags .flag { visibility: visible; }
   display: flex; align-items: center; gap: 2px;
   height: 44px; padding: 0 6px; margin: 0;
   border-radius: var(--radius-pill);
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0) 42%),
-    linear-gradient(var(--glass-tint), var(--glass-tint)),
-    var(--glass-fill);
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge),
-    inset 0 -1px 0 0 var(--glass-edge-low),
-    0 0 0 .5px var(--glass-rim),
-    var(--shadow-2);
   overflow: visible;
 }
 #layout-content > .header > .toolbar:not(.popupmenu) a:not(.dropdown) {
@@ -767,13 +855,6 @@ html.dark-mode #messagebody div.message-htmlpart { filter: brightness(var(--html
 .popover {
   border: 0 !important;
   border-radius: var(--radius-md) !important;
-  background:
-    linear-gradient(var(--glass-tint), var(--glass-tint)),
-    var(--glass-fill-thick) !important;
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge),
-    0 0 0 .5px var(--glass-rim),
-    var(--shadow-3) !important;
   padding: 0;
   overflow: hidden;
 }
@@ -782,6 +863,11 @@ html.dark-mode #messagebody div.message-htmlpart { filter: brightness(var(--html
 /* Popper positions menus with transform: animate the independent properties instead */
 @keyframes fm-menu-in { from { opacity: 0; scale: .96; translate: 0 -4px; } to { opacity: 1; scale: 1; translate: 0 0; } }
 .popover-body { padding: 6px !important; background: transparent !important; }
+/* Rows are grouped, not ruled: no line under every item, a hairline between groups */
+.popover ul.menu.listing li { border-bottom: 0 !important; }
+/* Rows that open a submenu are flex in Elastic: centre their icon like the rest */
+.popover ul.menu li > a[aria-haspopup]:before { align-self: center; }
+.popover ul.menu.listing + ul.menu.listing, .popover ul.menu li.separator { border-top: .5px solid var(--separator) !important; margin-top: 4px; padding-top: 4px; }
 .popover .popover-header { background: transparent !important; border-color: var(--separator) !important; color: var(--label-3); font-size: var(--text-small); font-weight: 600; }
 .popover ul.menu.listing li a, .popover .listing li a {
   border-radius: 8px; color: var(--label);
@@ -832,13 +918,6 @@ html.dark-mode #menu-overlay, html.dark-mode .popover-overlay { background: rgba
 html.dark-mode .ui-widget-overlay { background: rgba(0, 4, 12, .58) !important; }
 .ui-dialog {
   border: 0 !important; border-radius: 24px !important; overflow: hidden;
-  background:
-    linear-gradient(var(--glass-tint), var(--glass-tint)),
-    var(--glass-fill-thick) !important;
-  box-shadow:
-    inset 0 1px 0 0 var(--glass-edge),
-    0 0 0 .5px var(--glass-rim),
-    var(--shadow-3) !important;
   animation: fm-dialog-in var(--dur-present) var(--ease-out) both;
 }
 @keyframes fm-dialog-in { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
@@ -847,13 +926,17 @@ html.dark-mode .ui-widget-overlay { background: rgba(0, 4, 12, .58) !important; 
   background: transparent !important; border: 0 !important;
   padding: 18px 20px 6px !important;
 }
-.ui-dialog .ui-dialog-title { font-size: var(--text-title-3); font-weight: 600; color: var(--label); }
+.ui-dialog .ui-dialog-title { margin: 0 !important; padding: 0 !important; font-size: var(--text-title-3); font-weight: 600; color: var(--label); }
 .ui-dialog .ui-dialog-content { background: transparent !important; color: var(--label); }
 .ui-dialog .ui-dialog-content:not(:has(> iframe)) { padding: 4px 20px 10px !important; line-height: 1.55; }
 .ui-dialog .ui-dialog-buttonpane {
   background: transparent !important; border: 0 !important; padding: 8px 16px 16px !important;
 }
 .ui-dialog .ui-dialog-buttonpane .btn, .ui-dialog .ui-dialog-buttonpane button { border-radius: var(--radius-pill) !important; min-height: 36px; padding: 0 18px; font-weight: 600; }
+/* Secondary choices (Cancel, Close) are tinted, so the one primary action leads */
+.ui-dialog .ui-dialog-buttonpane .btn-secondary, .ui-dialog .ui-dialog-buttonpane button.cancel {
+  background: var(--fill-press) !important; border-color: transparent !important; color: var(--label) !important;
+}
 .ui-dialog .ui-dialog-titlebar-close { border-radius: 50%; }
 .ui-dialog.popupdialog .ui-dialog-content, .ui-dialog .formcontent { background: transparent !important; }
 /* Dialogs that hold a whole page (iframe) keep an opaque body for legibility */
@@ -872,10 +955,6 @@ html.dark-mode .ui-widget-overlay { background: rgba(0, 4, 12, .58) !important; 
   display: flex; align-items: center; gap: 10px;
   min-height: 42px; margin: 0 !important; padding: 9px 18px 9px 14px !important;
   border: 0 !important; border-radius: var(--radius-pill) !important;
-  background:
-    linear-gradient(var(--glass-tint), var(--glass-tint)),
-    var(--glass-fill-thick) !important;
-  box-shadow: inset 0 1px 0 0 var(--glass-edge), 0 0 0 .5px var(--glass-rim), var(--shadow-3) !important;
   color: var(--label) !important;
   font-size: var(--text-footnote) !important; font-weight: 500;
   animation: fm-toast-in var(--dur-present) var(--ease-spring) both;
@@ -943,6 +1022,26 @@ html.iframe #layout-content > .header { background: transparent !important; }
   .searchbar input, #layout-list > .searchbar input#mailsearchform { font-size: 16px !important; }
 }
 @media (max-width: 480px) {
+  /* iPhone notch / Dynamic Island and home indicator (viewport-fit=cover) */
+  #layout-list > .header {
+    height: calc(56px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+  }
+  #layout-list > .searchbar { top: calc(56px + env(safe-area-inset-top, 0px)); }
+  #layout-list > .scroller:not(.searchoptions) { --fm-bar-h: calc(56px + env(safe-area-inset-top, 0px)); }
+  .task-mail #layout-list > .scroller:not(.searchoptions),
+  .task-addressbook #layout-list > .scroller:not(.searchoptions),
+  #layout-list:has(> .searchbar) > .scroller:not(.searchoptions) { --fm-bar-h: calc(104px + env(safe-area-inset-top, 0px)); }
+  #layout-content > .header, #layout-sidebar > .header {
+    height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+  }
+  #layout > div > .footer {
+    height: auto !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  .floating-action-buttons { margin-bottom: env(safe-area-inset-bottom, 0px); margin-right: env(safe-area-inset-right, 0px); }
+  #layout-menu.popover { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
   html:not(.iframe) body:not(.task-login) #layout-list, html:not(.iframe) body:not(.task-login) #layout-content, html:not(.iframe) body:not(.task-login) #layout-sidebar {
     border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; clip-path: none !important;
   }
@@ -950,7 +1049,8 @@ html.iframe #layout-content > .header { background: transparent !important; }
   html:not(.iframe) body:not(.task-login)::before { display: none; }
   #layout-menu.popover {
     border-radius: 0 24px 24px 0 !important;
-    background: var(--glass-fill-thick) !important;
+    /* Covers a dense list: near-opaque, so labels never mix with the rows under it */
+    background: var(--glass-fallback) !important;
     box-shadow: inset -1px 0 0 var(--glass-edge-low), var(--shadow-3) !important;
     animation: fm-drawer-in var(--dur-present) var(--ease-sheet) both;
   }
@@ -1001,6 +1101,21 @@ html.iframe #layout-content > .header { background: transparent !important; }
 }
 
 /* ------------------------------------------------------- Reduced motion --- */
+/* Reduce Motion means everything: Elastic's transitions and Roundcube's jQuery
+   fades too (furina.js also sets jQuery.fx.off). Spinners keep turning slowly
+   because they say "still working". */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+  .spinner, .spinner *, .fm-spinner, #messagestack > div.loading i.icon:before, .ui-loading, .loading:before {
+    animation-duration: 1.6s !important; animation-iteration-count: infinite !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
 @media (prefers-reduced-motion: reduce) {
   .popover.show, .ui-dialog, #messagestack > div, .ui-widget-overlay,
   body.task-mail.action-compose #layout-content, body.task-mail.action-compose #layout-sidebar,
@@ -1010,7 +1125,41 @@ html.iframe #layout-content > .header { background: transparent !important; }
   #messagelist tr + tr::after { background: var(--separator-strong); }
   #layout-list > .header, #layout-list > .searchbar { background: var(--surface) !important; }
 }
+/* ------------------------------------------------- Safari (WebKit) ------ */
+/* WebKit re-renders a backdrop on every frame of a scale animation. Floating
+   glass therefore arrives with opacity and a short slide only. */
+html.fm-safari .popover.show { animation-name: fm-menu-in-flat; }
+html.fm-safari .ui-dialog { animation-name: fm-dialog-in-flat; }
+html.fm-safari #messagestack > div { animation-name: fm-toast-in-flat; animation-timing-function: var(--ease-out); }
+@keyframes fm-menu-in-flat   { from { opacity: 0; translate: 0 -4px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fm-dialog-in-flat { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes fm-toast-in-flat  { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+
+/* ------------------------------------------------- Touch (iPhone, iPad) --- */
+@media (hover: none) {
+  /* No sticky hover after a tap; pressed states carry the feedback instead */
+  #taskmenu a:hover, #layout-sidebar .listing li > a:hover,
+  #messagelist tr:hover:not(.selected), #layout-list table.listing:not(.messagelist) tr:hover td,
+  #layout-list > .header .toolbar a:hover, #layout-list > .header a.button:hover,
+  #layout-content > .header > a.button:hover,
+  #layout-content > .header > .toolbar:not(.popupmenu) a:not(.disabled):hover { background: transparent !important; }
+  #messagelist tr:active:not(.selected), #layout-sidebar .listing li > a:active { background: var(--fill-press) !important; }
+  #layout-content > .header > .toolbar:not(.popupmenu) a:not(.disabled):active,
+  #layout-list > .header a.button:active, #layout-content > .header > a.button:active { background: var(--fill-press) !important; }
+  #messagelist tr:hover td.flags span.flag span.unflagged { opacity: 0; }
+}
+@media (pointer: coarse) {
+  a, button, [role="button"], .listing td, #messagelist tr { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* 16px keeps iOS Safari from zooming into a focused field */
+  .form-control, .custom-select, input[type="text"], input[type="email"], input[type="search"],
+  input[type="password"], textarea, select, .recipient-input input { font-size: 16px !important; }
+  #layout-list > .scroller, #layout-content .scroller, #layout-sidebar .scroller { overscroll-behavior: contain; }
+}
+
 @media (forced-colors: active) {
+  html:not(.iframe) body:not(.task-login) #layout-menu:not(.popover)::before,
+  #layout-content > .header > .toolbar:not(.popupmenu)::before,
+  .popover::before, .ui-dialog::before, #messagestack > div::before { display: none; }
   #layout-menu, .popover, .ui-dialog, #messagestack > div, #mailtoolbar { border: 1px solid CanvasText !important; }
   #taskmenu a:before, #messagelist td.flags span:before, .fm-nav-indicator { forced-color-adjust: none; }
 }

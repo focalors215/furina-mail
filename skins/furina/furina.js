@@ -34,6 +34,38 @@
   function raf(fn) { return (window.requestAnimationFrame || setTimeout)(fn); }
 
   root.classList.add('fm-js');
+  /* WebKit on macOS and every browser on iOS (all use WebKit there) */
+  var isWebKit = /Apple/.test(navigator.vendor || '') ||
+    (/AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg\//.test(navigator.userAgent));
+  if (isWebKit) root.classList.add('fm-safari');
+
+  /* Input modality: html.fm-kbd after keyboard navigation, removed on pointer
+     input. Lets focus rings that Roundcube triggers by script follow the user's
+     real input instead of the browser's guess. */
+  document.addEventListener('keydown', function (e) {
+    if (!e.metaKey && !e.ctrlKey && !e.altKey && /^(Tab|Arrow|Home|End|Page|Enter| )/.test(e.key)) root.classList.add('fm-kbd');
+  }, true);
+  document.addEventListener('pointerdown', function () { root.classList.remove('fm-kbd'); }, true);
+
+  /* Roundcube 1.7 has no Chinese text for the theme switch; Elastic re-labels the
+     button from 'darkmode'/'lightmode' on every toggle, so point those at the skin's
+     own translations (skin localization can add labels but not replace core ones). */
+  function syncThemeLabel() {
+    if (!rc || !rc.labels || !rc.labels.furina_darkmode) return;
+    ['darkmode', 'lightmode'].forEach(function (k) { rc.labels[k] = rc.labels['furina_' + k]; });
+    var inner = document.querySelector('#taskmenu a.theme .inner');
+    if (inner) inner.textContent = rc.labels[root.classList.contains('dark-mode') ? 'lightmode' : 'darkmode'];
+  }
+  syncThemeLabel();
+  if (rc && rc.addEventListener) rc.addEventListener('init', syncThemeLabel);
+
+  /* Reduce Motion also stops Roundcube's own jQuery animations (fades, slides) */
+  function syncJQueryMotion() { if (window.jQuery && jQuery.fx) jQuery.fx.off = reduceMotion(); }
+  syncJQueryMotion();
+  if (window.matchMedia) {
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (rm.addEventListener) rm.addEventListener('change', syncJQueryMotion);
+  }
 
   /* ------------------------------------------------------------ 1. Glass -- */
   var Glass = (function () {
@@ -178,19 +210,32 @@
     setTimeout(ready, 700);
 
     /* Roundcube cache-busts .png but not .jpg, and static.php caches for 7 days.
-       Revalidate the background once (a 304 when unchanged); if the file was
-       replaced on the server, show the new one now instead of next week. */
+       Compare the validator (Last-Modified, else ETag) of the copy in the browser
+       cache with the server's current one. Unchanged costs one 304; if the file
+       was replaced, load it under a new URL so it shows now, not next week. */
     if (bg && window.fetch && /\.jpe?g$/i.test(bg.getAttribute('src').split('?')[0])) {
-      window.addEventListener('load', function () {
-        var entry = performance.getEntriesByName && performance.getEntriesByName(bg.currentSrc || bg.src)[0];
-        var before = entry && entry.decodedBodySize;
-        fetch(bg.currentSrc || bg.src, { cache: 'no-cache', credentials: 'same-origin' })
-          .then(function (r) { return r.ok ? r.blob() : null; })
-          .then(function (b) {
-            if (b && before && b.size !== before) bg.src = URL.createObjectURL(b);
-          })
-          .catch(function () {});
-      });
+      window.addEventListener('load', function () { revalidate(bg); });
+    }
+    function validator(r) {
+      if (!r || !r.ok) return '';
+      if (r.body && r.body.cancel) r.body.cancel().catch(function () {});
+      return r.headers.get('Last-Modified') || r.headers.get('ETag') || '';
+    }
+    function revalidate(img) {
+      var url = img.currentSrc || img.src;
+      var opts = function (mode) { return { cache: mode, credentials: 'same-origin' }; };
+      var cached = '';
+      /* Sequential on purpose: read the cached copy before revalidation replaces it */
+      fetch(url, opts('force-cache'))
+        .then(validator, function () { return ''; })
+        .then(function (v) { cached = v; return fetch(url, opts('no-cache')); })
+        .then(validator, function () { return ''; })
+        .then(function (fresh) {
+          if (cached && fresh && fresh !== cached) {
+            img.src = url.split('?')[0] + '?v=' + encodeURIComponent(fresh.replace(/\W+/g, ''));
+          }
+        })
+        .catch(function () {});
     }
 
     /* Depth: planes drift a few pixels against the pointer; the panel stays put */
@@ -225,7 +270,7 @@
       reveal.setAttribute('aria-pressed', 'false');
       reveal.setAttribute('aria-label', label('furina_show_password', 'Show password'));
       reveal.setAttribute('aria-controls', 'rcmloginpwd');
-      reveal.innerHTML = '<i aria-hidden="true"></i>';
+      var eye = document.createElement('i'); eye.setAttribute('aria-hidden', 'true'); reveal.appendChild(eye);
       (pass.closest('td') || pass.parentNode).appendChild(reveal);
       reveal.addEventListener('click', function () {
         var show = pass.type === 'password';
@@ -256,22 +301,41 @@
       });
     }
 
-    /* Errors: Roundcube's own messages are mirrored into the panel, same text */
-    function showError(msg) {
-      if (!errBox || !msg) return;
-      var tmp = document.createElement('div'); tmp.innerHTML = msg;
-      errBox.textContent = tmp.textContent;
+    /* Errors: Roundcube's own message is mirrored into the panel. The text is
+       read from the toast Roundcube has already rendered (textContent, no HTML
+       parsing here). Only a toast that was mirrored successfully is hidden; if
+       anything fails, Roundcube's native toast stays as the fallback. */
+    var errWrapEl = panel.querySelector('.fm-login-error');
+    function messageText(p) {
+      var el = p.object && (p.object.jquery ? p.object[0] : p.object);
+      var text = el && el.textContent ? el.textContent : '';
+      if (!text && typeof p.message === 'string' && p.message.indexOf('<') === -1) text = p.message;
+      return text.replace(/\s+/g, ' ').trim();
+    }
+    function showError(p) {
+      var text = messageText(p);
+      if (!errBox || !errWrapEl || !text) return false;
+      errBox.textContent = text;
       panel.classList.add('fm-has-error');
       panel.classList.remove('fm-shaking'); void panel.offsetWidth;
       if (!reduceMotion()) panel.classList.add('fm-shaking');
+      /* Hidden only if the inline copy is really on screen */
+      return errWrapEl.getClientRects().length > 0 && getComputedStyle(errWrapEl).visibility !== 'hidden';
     }
     function clearError() { panel.classList.remove('fm-has-error', 'fm-shaking'); }
     form.querySelectorAll('input').forEach(function (i) { i.addEventListener('input', clearError); });
+    form.addEventListener('submit', clearError);
 
     if (rc && rc.addEventListener && errBox) {
-      body.classList.add('fm-inline-errors');
       rc.addEventListener('message', function (p) {
-        if (p && (p.type === 'error' || p.type === 'warning')) showError(p.message);
+        if (!p || (p.type !== 'error' && p.type !== 'warning')) return;
+        var mirrored = false;
+        try { mirrored = showError(p); } catch (e) { mirrored = false; }
+        var el = p.object && (p.object.jquery ? p.object[0] : p.object);
+        if (mirrored && el && el.classList) {
+          el.classList.add('fm-mirrored');
+          el.removeAttribute('role');          /* the panel's own alert region announces it */
+        }
       });
     }
   })();

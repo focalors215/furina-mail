@@ -27,7 +27,9 @@ Install, upgrade and rollback: see `docs/1Panel安装与升级.md` in the releas
 
 ## What it never does / 不做的事
 
-- Never changes form fields, requests, commands or settings; the login form is Roundcube's own.
+- Never changes form fields, requests or commands; the login form is Roundcube's own.
+  Besides the skin settings it shares with Elastic, the only setting it adds is the product name (`product_name: "Furina Mail"` in `meta.json`),
+  which Roundcube applies over the server's own value while this skin is active.
 - Never stores usernames or passwords (no cookies, no local storage).
 - Never restyles the inside of HTML mail bodies. In dark mode the paper can be dimmed
   slightly (`--html-mail-dim` in `config.css`, set `1` to turn off).

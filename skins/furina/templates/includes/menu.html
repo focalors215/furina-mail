@@ -33,7 +33,9 @@
 			<roundcube:if condition="config:dark_mode_support" />
 				<roundcube:add_label name="darkmode" />
 				<roundcube:add_label name="lightmode" />
-				<roundcube:button name="theme" label="darkmode" type="link" innerClass="inner" class="theme dark" />
+				<roundcube:add_label name="furina_darkmode" />
+				<roundcube:add_label name="furina_lightmode" />
+				<roundcube:button name="theme" label="furina_darkmode" type="link" innerClass="inner" class="theme dark" />
 			<roundcube:endif />
 			<roundcube:button name="about" label="about" type="link"
 				class="about" innerClass="inner" onclick="UI.about_dialog(this)" />

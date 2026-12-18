@@ -217,8 +217,9 @@ html.dark-mode body.task-login {
   45% { transform: translateX(6px); }
   70% { transform: translateX(-3px); }
 }
-/* The panel shows errors inline, so the toast duplicate is hidden on this page */
-body.task-login.fm-inline-errors #messagestack > div:is(.error, .warning) { display: none !important; }
+/* The panel shows errors inline; only toasts whose text is already shown there
+   are hidden (furina.js marks them), so anything unexpected keeps its native toast */
+body.task-login #messagestack > div.fm-mirrored { display: none !important; }
 /* The button carries the progress; the generic "Loading…" toast is redundant here */
 body.task-login.fm-submitting #messagestack > div.loading { display: none !important; }
 

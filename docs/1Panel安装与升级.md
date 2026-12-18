@@ -19,7 +19,7 @@ docker ps --format '{{.Names}}  {{.Image}}' | grep -i roundcube
 docker exec <容器名> sh -c 'grep -m1 "RCMAIL_VERSION" /var/www/html/program/include/iniset.php'
 ```
 
-- 1.7.x：直接安装。
+- 1.7.x：直接安装。（2026-12-17 已只读核对：你的生产容器是 `roundcube/roundcubemail:1.7.7-apache`。）
 - 1.6.x 或更早：先不要安装，告诉我版本号；需要用对应版本的 Elastic 源码重新运行 `tools/build-skin.sh`，并核对 `templates/includes/` 里的三个片段。
 
 ## 1. 安装主题文件（持久化）
@@ -88,8 +88,19 @@ $config['skin'] = 'furina';
 3. 把旧版本里你改过的文件复制回新目录：
    - `assets/` 里替换过的图片；
    - `config.css`（如果新版本的 `config.css` 增加了新参数，把你改过的几行合并进去即可）。
-4. 刷新浏览器（必要时强制刷新）。
+4. 刷新浏览器。CSS、JS、PNG 带版本参数，会自动取新文件；背景 `.jpg` 由主题自动重新验证。
 5. 确认无误后，`furina.bak-<日期>` 可以保留，也可以以后再自行处理。
+
+### 从 1.0.0 升级到 1.1.0
+
+- 按上面 1–5 步操作即可，**不需要改服务器配置**，不重启容器。
+- 旧的 `config.css` 可以原样复制回来：1.1.0 新增的参数（对话框不透明度 `--glass-fill-modal`）在主题里有默认值，旧文件里没有这一行也能正常工作。想调整时，把新版 `config.css` 里的这一行抄过去。
+- 1.1.0 在皮肤里设置了产品名 `Furina Mail`（`meta.json` 的 `product_name`），浏览器标题、登录页会显示它。它会覆盖服务器 `config.inc.php` 里的 `product_name`；要改名，改 `skins/furina/meta.json`。
+- 安装包文件名：`furina-mail-skin-1.1.0.zip`（只含主题）、`furina-mail-1.1.0-full.zip`（含文档、测试和工具）。用 `SHA256SUMS.txt` 可核对下载是否完整：
+
+```bash
+shasum -a 256 -c SHA256SUMS.txt
+```
 
 升级 **Roundcube 本身**（例如 1.7.7 → 1.7.8）时：主题不需要动。跨大版本（1.7 → 1.8）前请先回滚到 Elastic，
 等主题适配新版本后再启用。
