@@ -13,6 +13,8 @@ import email.header
 import email.utils
 import io
 import random
+import os
+import sys
 import time
 from email.message import EmailMessage
 
@@ -21,6 +23,7 @@ from twisted.internet import defer, protocol, reactor
 from twisted.mail import imap4, smtp
 from zope.interface import implementer
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 FLAGS = [r"\Seen", r"\Answered", r"\Flagged", r"\Deleted", r"\Draft"]
 
 
@@ -265,6 +268,7 @@ SEED = {
     "Archive": [mk(("周以宁", "yining.zhou@example.com"), "读书会第十一期回顾", "谢谢大家的分享。", 800, flags=[r"\Seen"])],
     "Junk": [mk(("Prize Desk", "win@spam.example"), "恭喜！你已被选中", "（垃圾邮件示例）", 50)],
     "Trash": [mk(("促销", "deals@example.com"), "冬季特卖最后一天", "…", 400, flags=[r"\Seen"])],
+    "Reading": __import__("mail_fixtures").READING,
     "剧院事务": [],
     "剧院事务/彩排": [],
     "账单": [],
@@ -367,7 +371,9 @@ class SMTPFactory(smtp.SMTPFactory):
 
 
 if __name__ == "__main__":
-    reactor.listenTCP(1143, IMAPFactory(), interface="127.0.0.1")
-    reactor.listenTCP(2525, SMTPFactory(), interface="127.0.0.1")
-    print("fake IMAP 127.0.0.1:1143, SMTP sink 127.0.0.1:2525 (password: test)")
+    imap_port = int(os.environ.get("FAKEMAIL_IMAP_PORT", "1143"))
+    smtp_port = int(os.environ.get("FAKEMAIL_SMTP_PORT", "2525"))
+    reactor.listenTCP(imap_port, IMAPFactory(), interface="127.0.0.1")
+    reactor.listenTCP(smtp_port, SMTPFactory(), interface="127.0.0.1")
+    print(f"fake IMAP 127.0.0.1:{imap_port}, SMTP sink 127.0.0.1:{smtp_port} (password: test)")
     reactor.run()

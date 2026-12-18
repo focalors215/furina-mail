@@ -75,6 +75,15 @@
   --glass-shade:       rgba(16, 44, 96, .10);      /* inner shade at the bottom edge   */
   --well-shadow:       rgba(10, 26, 51, .10);      /* recessed search field            */
 
+  /* ---- Reading (message body) ------------------------------------------ */
+  --read-size:     15px;
+  --read-leading:  1.7;
+  --read-measure:  46em;     /* comfortable line length; designed mail ignores it */
+  --read-para:     .85em;
+  --quote-1:       #6F8FB3;  /* sea blue, low saturation (3.4:1 on surface, non-text) */
+  --quote-2:       #B8975A;  /* champagne gold            (3.0:1) */
+  --quote-3:       #8CA6C4;  /* paler sea blue            */
+
   /* ---- Shadows ---------------------------------------------------------- */
   --shadow-hairline: 0 0 0 .5px var(--glass-rim);
   --shadow-1: 0 1px 2px rgba(8, 24, 48, .06), 0 1px 1px rgba(8, 24, 48, .04);
@@ -208,6 +217,10 @@ html.dark-mode {
   --glass-rim-lo:      rgba(214, 186, 130, .20);
   --glass-shade:       rgba(0, 0, 0, .30);
   --well-shadow:       rgba(0, 0, 0, .35);
+
+  --quote-1:       #6F8FB0;  /* 4.9:1 on the dark surface */
+  --quote-2:       #C9AE76;
+  --quote-3:       #5C7898;
 
   --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
   --shadow-2: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -6px rgba(0, 0, 0, .5);

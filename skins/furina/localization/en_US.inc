@@ -8,3 +8,7 @@ $labels['furina_show_password'] = 'Show password';
 $labels['furina_hide_password'] = 'Hide password';
 $labels['furina_darkmode'] = 'Dark mode';
 $labels['furina_lightmode'] = 'Light mode';
+$labels['furina_view_label'] = 'Message display';
+$labels['furina_view_smart'] = 'Adaptive';
+$labels['furina_view_original'] = 'Original';
+$labels['furina_view_designed'] = 'Designed mail · original layout kept';

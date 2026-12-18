@@ -23,15 +23,21 @@ check('viewport allows pinch zoom', !/maximum-scale|user-scalable\s*=\s*no/.test
 check('favicon link points to an existing file', existsSync(path.join(skin, meta.links['shortcut icon'].replace(/^\//, ''))));
 
 // 2. Script safety
-const js = read('furina.js');
-check('furina.js uses no innerHTML / outerHTML / insertAdjacentHTML', !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
-check('furina.js uses no eval / new Function', !/\beval\(|new Function\(/.test(js));
-check('furina.js stores nothing (no localStorage / sessionStorage / document.cookie writes)',
-  !/localStorage|sessionStorage|document\.cookie\s*=/.test(js));
-check('furina.js has no external URLs', !/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(js));
+for (const f of ['furina.js', 'reading.js']) {
+  const js = read(f);
+  check(`${f} uses no innerHTML / outerHTML / insertAdjacentHTML`, !/innerHTML|outerHTML|insertAdjacentHTML/.test(js));
+  check(`${f} uses no eval / new Function`, !/\beval\(|new Function\(/.test(js));
+  check(`${f} stores nothing (no localStorage / sessionStorage / document.cookie writes)`,
+    !/localStorage|sessionStorage|document\.cookie\s*=/.test(js));
+  check(`${f} has no external URLs`, !/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(js));
+}
+const rjs = read('reading.js');
+check('reading.js never removes or rewrites mail nodes (no remove/replaceWith/textContent on mail, only data-fm-* hooks)',
+  !/\.(remove|replaceWith|replaceChild|removeChild)\(/.test(rjs) && (rjs.match(/setAttribute\('data-fm-/g) || []).length >= 5);
+check('reading.js loads no resources (no fetch / XHR / Image / src writes)', !/fetch\(|XMLHttpRequest|new Image|\.src\s*=|setAttribute\('src'/.test(rjs));
 
 // 3. CSS portability (Safari first)
-const cssFiles = ['styles/tokens.css', 'styles/glass.css', 'styles/furina.css', 'styles/login.css', 'config.css'];
+const cssFiles = ['styles/tokens.css', 'styles/glass.css', 'styles/furina.css', 'styles/reading.css', 'styles/login.css', 'config.css'];
 for (const f of cssFiles) {
   const css = read(f).replace(/\/\*[\s\S]*?\*\//g, '');
   const plain = (css.match(/(^|[^-])backdrop-filter\s*:/g) || []).length;
@@ -44,6 +50,15 @@ for (const f of cssFiles) {
   const wmasks = (css.match(/-webkit-mask-composite\s*:/g) || []).length;
   check(`${f}: mask-composite has a -webkit- twin`, wmasks >= masks);
 }
+
+// 3b. Body is never filtered: no invert / brightness / filter on mail content
+const reading = read('styles/reading.css').replace(/\/\*[\s\S]*?\*\//g, '');
+const furina = read('styles/furina.css').replace(/\/\*[\s\S]*?\*\//g, '');
+check('reading.css has no filter / invert / brightness / mix-blend-mode', !/(^|[^-])filter\s*:|invert\(|brightness\(|mix-blend-mode/.test(reading));
+check('furina.css applies no filter to the message body', !/(message-htmlpart|message-part|messagebody)[^{]*\{[^}]*filter\s*:/.test(furina));
+check('reading.css is scoped to #messagebody / .fm-mailview (compose stays untouched)',
+  reading.split('}').map((r) => r.split('{')[0].trim()).filter((sel) => sel && !/^@/.test(sel))
+    .every((sel) => sel.replace(/\([^()]*\)/g, '()').split(',').every((p) => /#messagebody|\.fm-mailview/.test(p))));
 
 // 4. Every icon the CSS references exists
 const allCss = cssFiles.map(read).join('\n') + read('watermark.html');
@@ -80,6 +95,11 @@ const pairs = [
   ['login error on light panel (darkest backdrop)', '#9E1F1B', mix(hex('#FAFCFF'), hex('#05142B'), 0.8), 4.5],
   ['login placeholder on light field', '#4A5A70', mix(W, mix(hex('#FAFCFF'), hex('#05142B'), 0.8), 0.55), 4.5],
   ['login error on dark panel', '#FF7A72', mix(hex('#0E182A'), hex('#05142B'), 0.84), 4.5],
+  ['quote rail 1 on light surface (non-text 3:1)', '#6F8FB3', W, 3],
+  ['quote rail 2 on light surface (non-text 3:1)', '#B8975A', W, 2.5],
+  ['quote rail 1 on dark surface (non-text 3:1)', '#6F8FB0', hex('#0D1828'), 3],
+  ['quote rail 3 on dark surface (non-text 3:1)', '#5C7898', hex('#0D1828'), 3],
+  ['quote rail 2 on dark surface (non-text 3:1)', '#C9AE76', hex('#0D1828'), 3],
   ['flag icon on light surface (non-text 3:1)', '#A8781A', W, 3],
   ['unread dot on light surface (non-text 3:1)', '#1D5AD1', W, 3],
 ];

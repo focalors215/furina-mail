@@ -830,18 +830,7 @@ body.status-flagged #message-header > .subject:before {
 #message-header .header-links a { color: var(--accent-text); font-size: var(--text-small); }
 body.task-mail:is(.action-preview, .action-show) #message-content { padding: 0 40px 40px !important; }
 #message-content .rightcol { border-top: .5px solid var(--separator); margin-top: 20px; padding-top: 20px; }
-#messagebody div.message-part {
-  border: 0 !important; background: transparent !important; padding: 0 !important;
-  font-size: var(--text-callout); line-height: 1.75; color: var(--label);
-}
-#messagebody div.message-part .pre { font-family: var(--font-ui) !important; }
-#messagebody div.message-part blockquote { border-left: 2px solid var(--fm-champagne) !important; background: transparent !important; color: var(--label-2) !important; }
-/* HTML mail stays on its own paper in both appearances — never restyled */
-#messagebody div.message-htmlpart {
-  border-radius: 14px; overflow: hidden;
-  box-shadow: 0 0 0 .5px var(--separator), var(--shadow-1);
-}
-html.dark-mode #messagebody div.message-htmlpart { filter: brightness(var(--html-mail-dim, .93)); }
+/* Message body (plain, simple and designed HTML mail): see reading.css */
 #message-content .attachmentslist li {
   border: 0 !important; border-radius: 12px !important;
   background: var(--fill-field) !important;
